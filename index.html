@@ -1776,7 +1776,7 @@ function duoSwap(){const e=ents.find(e=>e.k==='duo'&&e.hp>0);if(!e)return false;
 function killBoss(){B.dead=true;B.hp=0;B.dieT=0;try{deathStart()}catch(e){G.death=null}sfx.boom();G.shake=.5;bb=[];hz=[];tim=[];ents=ents.filter(e=>['flower','mine','clone'].includes(e.k));for(let i=0;i<4;i++)setTimeout(()=>puff(B.x+rnd(-10,10),B.y+rnd(-10,10),B.d.col,24,120,.8),i*180);banner(B.d.n+' vaincu !','',1.6)}
 
 /* ---------- update ---------- */
-function upd(dt){ultUpd(dt);arenaUpd(dt);bossAura();if(G.mode!=='rev'&&!(typeof RU==='function'&&RU('noheal'))&&B&&!B.dead)for(const o of [P,G.coop?Q:null])if(o&&o.hp>0&&o.hp<o.max)o.hp=Math.min(o.max,o.hp+.25*dt);
+function upd(dt){ultUpd(dt);arenaUpd(dt);bossAura();if(G.mode!=='rev'&&!(typeof RU==='function'&&RU('noheal'))&&B&&!B.dead)for(const o of [P,G.coop?Q:null])if(o&&o.hp>0&&o.hp<o.max)o.hp=Math.min(o.max,o.hp+.5*dt);
  G.t+=dt;G.total+=dt;if(G.flashW>0)G.flashW-=dt;if(B.dead&&!B.smo){B.smo=1;if(G.mode!=='rev'&&G.mode!=='tuto'){G.slowmo=.75;G.flashW=.25}}if(G.revPend>0){G.revPend-=dt;if(G.revPend<=0){G.revPend=0;revWave();return}}
  if(G.eclipse>0)G.eclipse-=dt;G.ts=G.eclipse>0?.3:1;const bdt=dt*G.ts;
  /* timers */
