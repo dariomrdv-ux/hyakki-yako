@@ -2449,7 +2449,14 @@ function heroBg(dt){const h=HEROES[G.hero]||HEROES[0],t=performance.now()/1000,t
  if(h.el==='Foudre'&&Math.sin(t*1.7)>.997){X.globalAlpha=.22;X.fillStyle='#fff';X.fillRect(0,0,W,H);X.globalAlpha=1}}
 
 $('b-modes').onclick=openModes;$('b-shop')&&($('b-shop').onclick=openShop);$('b-dex').onclick=openDex;$('b-ach').onclick=openAch;
-for(const b of document.querySelectorAll('.scr .back'))b.onclick=menu;
+function scrBack(){G.winA=null;$('wincv').style.display='none';const c=G.scr;
+ if(c==='train'){G.pm=G.chrono?'chrono':'train';heroScr(0)}
+ else if(c==='coopsc'){G.pm='coop';heroScr(0)}
+ else if(c==='revsc'){menu();openModes()}
+ else if(c==='ill')galOpen();
+ else if(c==='menu')$('hsback').click();
+ else menu()}
+for(const b of document.querySelectorAll('.scr .back'))b.onclick=scrBack;
 $('opts').querySelector('.back').onclick=()=>{if(G.optBack){G.optBack=0;G.scr='fight';pause(true)}else menu()};
 $('codego').onclick=()=>{const c=parseCode($('codein').value);if(!c){$('codemsg').textContent='Code invalide';return}$('codemsg').textContent='';G.diff=c.diff;if(c.mode==='coop'){G.pendSeed=c.seed;openCoop();return}go(c.mode,{seed:c.seed})};
 function openCoop(){G.scr='coopsc';show('coopsc');G.hero2=G.hero2??SV.hero2??((G.hero+1)%HEROES.length);const draw=()=>{$('c2t').innerHTML=`Joueur 1 : <b style="color:#ffd84a">${HEROES[G.hero].n}</b> (choisi au menu) · Joueur 2 : <b style="color:#7ef">${HEROES[G.hero2].n}</b> — clique pour choisir le héros du joueur 2.`;[...$('c2g').children].forEach((b,i)=>b.classList.toggle('sel',i===G.hero2))};
@@ -2567,7 +2574,7 @@ $('play').onclick=()=>go('story');$('fight').onclick=fight;$('again').onclick=()
 $('trainbtn').onclick=()=>{G.scr='train';show('train');const tc=G.tcat??-1;$('tcat').innerHTML=`<button data-c="-1" class="${tc<0?'on':''}">全 Tous <i>${BOSSES.length}</i></button>`+CATS.map((c,k)=>`<button data-c="${k}" class="${tc===k?'on':''}" style="--k:${c[2]}">${c[1]} ${c[0]} <i>${c[3].length}</i></button>`).join('');$('tboss').innerHTML=BOSSES.map((d,i)=>[d,i]).filter(([d])=>tc<0||CATOF(d.id)===tc).sort((a,b)=>CATOF(a[0].id)-CATOF(b[0].id)||a[1]-b[1]).map(([d,i])=>{const lk=!SECU(i),ct=CATS[CATOF(d.id)];return `<button class="card${lk?' locked':''}" data-b="${i}" style="--c:${lk?'#555':d.col}"><em class="ck" style="color:${ct[2]}">${ct[1]}</em><canvas class="px" width="64" height="64"></canvas><b>${lk?'???':d.n}</b><small>${lk?'封印':d.jp}</small></button>`}).join('');[...$('tboss').children].forEach(b=>drawInto(b.querySelector('canvas').getContext('2d'),BOSSES[+b.dataset.b]));const nn=$('tboss').children.length;$('tboss').style.cssText=tc<0?'':`grid-template-columns:repeat(${nn},calc(29px*var(--s)))!important;justify-content:center`};
 $('tcat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G.tcat=+b.dataset.c;$('trainbtn').onclick()});
 $('tboss').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||b.classList.contains('locked'))return;G.mode='train';G.god=!G.chrono&&$('tgod').checked;G.trPas=!G.chrono&&$('tpas').checked;G.trRep=null;G.stage=+b.dataset.b;P=null;fight()});
-$('tback').onclick=menu;
+$('tback').onclick=scrBack;
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent='Son : '+(muted?'non':'oui')};
 
 /* ---------- input ---------- */
@@ -2582,7 +2589,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowd
  else if(G.scr==='pause'&&(k==='escape'||k==='p'))pause(false);
  else if(k==='escape'&&['intro','map','bless'].includes(G.scr))askQuit();
  else if(k==='escape'&&G.scr==='end'){G.winA=null;$('wincv').style.display='none';backMenu()}
- else if(k==='escape'&&['modes','shop','dex','achs','stats','coopsc','train','gal','revsc'].includes(G.scr)){G.winA=null;$('wincv').style.display='none';menu()}
+ else if(k==='escape'&&['modes','shop','dex','achs','stats','coopsc','train','gal','revsc','ill'].includes(G.scr))scrBack();
  else if(k==='escape'&&G.scr==='opts')$('opts').querySelector('.back').click();
  else if(menuNav(k)){}
  else if(G.scr==='menu'){const NH=HEROES.length;if(k==='arrowright'||k==='d'){G.hero=(G.hero+1)%NH;info();snap()}if(k==='arrowleft'||k==='q'){G.hero=(G.hero+NH-1)%NH;info();snap()}if(k==='arrowdown'||k==='s'){G.hero=(G.hero+15)%NH;info();snap()}if(k==='arrowup'||k==='z'){G.hero=(G.hero+NH-15)%NH;info();snap()}if(k==='enter')launch();if(k==='escape')$('hsback').click()}
@@ -2646,7 +2653,7 @@ function pad(){let gps=navigator.getGamepads?[...navigator.getGamepads()].filter
  else if(G.scr==='intro'){if(pr(0)||pr(9))fight();if(pr(1))menu()}
  else if(G.scr==='end'){if(pr(0))$('again').click();if(pr(1))$('tomenu').click()}
  else if(G.scr==='bless'){const n=$('blc').children.length;if(pr(15)){G.blSel=(G.blSel+1)%n;markBl()}if(pr(14)){G.blSel=(G.blSel+n-1)%n;markBl()}if(pr(0))$('blc').children[G.blSel].click();if(pr(3))$('blrr').click()}
- else if(['modes','shop','dex','achs','train','coopsc','stats','opts','gal','revsc'].includes(G.scr)&&pr(1))menu();
+ else if(['modes','shop','dex','achs','train','coopsc','stats','gal','revsc','ill'].includes(G.scr)&&pr(1))scrBack();else if(G.scr==='opts'&&pr(1))$('opts').querySelector('.back').click();
  else if(G.scr==='map'){const n=$('mapc').children.length;if(pr(15)){G.blSel=((G.blSel|0)+1)%n}if(pr(14)){G.blSel=((G.blSel|0)+n-1)%n}[...$('mapc').children].forEach((b,i)=>b.classList.toggle('sel',i===G.blSel));if(pr(0))$('mapc').children[G.blSel|0].click()}
  PAD.prev=gp.buttons.map((b,i)=>bt(i))}
 function pad2(gp){if(!gp){PAD2.mx=PAD2.my=PAD2.rx=PAD2.ry=0;return}const bt=i=>gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.5),pr=i=>bt(i)&&!PAD2.prev[i],ax=i=>{const v=gp.axes[i]||0;return Math.abs(v)>.22?v:0};
