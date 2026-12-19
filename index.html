@@ -600,7 +600,7 @@ body.mob #sk{display:none!important}#tbtns button small{white-space:nowrap;overf
 #galsk .galfh{display:block;width:100%;margin-top:calc(2px*var(--s))}#galsk .galfx{display:inline-flex;align-items:center;gap:calc(1.5px*var(--s))}#galsk .galfx canvas{width:calc(13px*var(--s));height:calc(10px*var(--s));image-rendering:pixelated;background:#0006;border-radius:calc(1px*var(--s))}#galsk .galfn{display:block;width:100%;opacity:.6;font-size:calc(3.8px*var(--s))}
 *{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 html,body{cursor:var(--cD,default)}button,a,summary,select,label[for],[onclick]{cursor:var(--cP,pointer)}input[type=text],input[type=password],input:not([type]){cursor:text}
-#dftab{display:flex;gap:calc(2px*var(--s));justify-content:center;flex-wrap:wrap}#dftab button{font:inherit;font-size:calc(5px*var(--s));padding:calc(1.5px*var(--s)) calc(5px*var(--s));background:#1a1030;color:#cfc6e0;border:0;box-shadow:0 0 0 calc(.6px*var(--s)) #ffffff33;cursor:var(--cP,pointer)}#dftab button.on{background:#c8202a;color:#fff;box-shadow:0 0 0 calc(.6px*var(--s)) #ffd84a}
+#dftab,#rktab{display:flex;gap:calc(2px*var(--s));justify-content:center;flex-wrap:wrap}#dftab button,#rktab button{font:inherit;font-size:calc(5px*var(--s));padding:calc(1.5px*var(--s)) calc(5px*var(--s));background:#1a1030;color:#cfc6e0;border:0;box-shadow:0 0 0 calc(.6px*var(--s)) #ffffff33;cursor:var(--cP,pointer)}#dftab button.on,#rktab button.on{background:#c8202a;color:#fff;box-shadow:0 0 0 calc(.6px*var(--s)) #ffd84a}
 #dfp{font-size:calc(5px*var(--s));color:#cfc6e0;margin:calc(1px*var(--s)) 0}
 #dfl{width:calc(330px*var(--s));max-height:calc(130px*var(--s));overflow-y:auto;display:grid;grid-template-columns:1fr;gap:calc(2px*var(--s))}#dfl.df3{grid-template-columns:1fr 1fr}#dfl h4{grid-column:1/-1;margin:calc(2px*var(--s)) 0 0;font-size:calc(5.6px*var(--s));color:#ffd84a}
 .dfb{position:relative;display:block;text-decoration:none;height:calc(5px*var(--s));margin-top:calc(1px*var(--s));background:#ffffff12;border-radius:calc(1px*var(--s));overflow:hidden}.dfb i{position:absolute;left:0;top:0;bottom:0;width:var(--p);background:linear-gradient(90deg,#c8202a,#ffd84a)}.dfb span{position:relative;display:block;text-align:center;font-size:calc(3.8px*var(--s));line-height:calc(5px*var(--s));color:#fff;text-shadow:0 0 calc(1px*var(--s)) #000}
@@ -658,6 +658,16 @@ html,body{cursor:var(--cD,default)}button,a,summary,select,label[for],[onclick]{
 #pffr u{width:calc(5px*var(--s));height:calc(5px*var(--s));border-radius:calc(1px*var(--s));background:var(--a);box-shadow:0 0 0 calc(.6px*var(--s)) var(--b)}
 #pfhe{display:flex;flex-wrap:wrap;gap:calc(1px*var(--s))}#pfhe button{padding:0;width:calc(13px*var(--s));height:calc(13px*var(--s));background:#120c22;border:calc(.5px*var(--s)) solid #ffffff22;border-radius:calc(1.5px*var(--s));cursor:var(--cP,pointer)}#pfhe button.on{border-color:#ffd86a;box-shadow:0 0 calc(3px*var(--s)) #ffd86a}#pfhe canvas{width:100%;height:100%;image-rendering:pixelated}
 body.mob #tbtns:not([style*=scaleX]){margin-right:env(safe-area-inset-right,0px);margin-bottom:env(safe-area-inset-bottom,0px)}
+
+#rkb{position:absolute;top:calc(4px*var(--s));left:calc(160px*var(--s));z-index:6;font:600 calc(5.4px*var(--s)) DotGothic16,sans-serif;background:#1a1230e8;color:#ffd84a;border:calc(1px*var(--s)) solid #ffd84a99;border-radius:calc(2px*var(--s));padding:calc(1.5px*var(--s)) calc(4px*var(--s));cursor:var(--cP,pointer)}
+#rank{justify-content:flex-start;padding-top:calc(14px*var(--s))}#rktab button{font-size:calc(4.8px*var(--s))}#prfb{max-width:calc(84px*var(--s))}#rkb{left:calc(134px*var(--s))}
+#rkboss{display:flex;align-items:center;gap:calc(4px*var(--s));justify-content:center;font-size:calc(6px*var(--s));margin:calc(2px*var(--s)) 0}#rkboss button{font:inherit;background:#120c22;color:#ffd86a;border:calc(.5px*var(--s)) solid #ffd86a88;border-radius:calc(1.5px*var(--s));cursor:var(--cP,pointer);padding:0 calc(3px*var(--s))}
+#rkl{width:calc(260px*var(--s));max-height:calc(118px*var(--s));overflow-y:auto;display:flex;flex-direction:column;gap:calc(1.5px*var(--s));margin:calc(3px*var(--s)) auto}
+.rkr{display:flex;align-items:center;gap:calc(3px*var(--s));padding:calc(1.2px*var(--s)) calc(4px*var(--s));background:#120c22d8;border:calc(.5px*var(--s)) solid #ffffff22;border-left:calc(2px*var(--s)) solid var(--fc);border-radius:calc(1.5px*var(--s));font-size:calc(5px*var(--s));text-align:left}
+.rkr em{font-style:normal;width:calc(11px*var(--s));text-align:center;font-size:calc(6px*var(--s));color:#ffd86a}.rkr canvas{width:calc(12px*var(--s));height:calc(12px*var(--s));image-rendering:pixelated}.rkr div{flex:1;min-width:0}.rkr b{display:block;color:#fff3d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rkr small{display:block;font-size:calc(3.8px*var(--s));color:var(--fc);opacity:.9}
+.rkr i{font-style:normal;min-width:calc(8px*var(--s));height:calc(8px*var(--s));line-height:calc(8px*var(--s));text-align:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,var(--fc) 60%,#3a2a08);color:#2a1404;font-weight:700;font-size:calc(4.2px*var(--s))}.rkr span{min-width:calc(40px*var(--s));text-align:right;color:#ffd86a;font-size:calc(5.6px*var(--s))}
+.rkr.top{background:linear-gradient(90deg,#3a2a0ad8,#120c22d8)}.rkr.t1{box-shadow:0 0 calc(5px*var(--s)) #ffd86a88}.rkr.me{outline:calc(.7px*var(--s)) solid #9effa0;box-shadow:0 0 calc(5px*var(--s)) #9effa066}
+.rke{padding:calc(8px*var(--s));font-size:calc(5.4px*var(--s));opacity:.85;text-align:center}.rke a,#rkme a{color:#ffd86a}#rkme{font-size:calc(5.2px*var(--s));margin:0}#rkme b{color:#9effa0}
 </style>
 </head>
 <body>
@@ -679,7 +689,7 @@ body.mob #tbtns:not([style*=scaleX]){margin-right:env(safe-area-inset-right,0px)
  <div id="title"><canvas width="384" height="216"></canvas><div class="tt"><div class="tk">百鬼夜行</div><h2>HYAKKI YAKŌ</h2><div class="ts">LA NUIT DES CENT YŌKAI</div></div><button id="tplay"><span class="ar">▶</span>PLAY<span class="ar r">◀</span><i class="kj">始</i></button><div class="th">Clique sur PLAY ou appuie sur Entrée</div></div>
 
 
- <div id="home" class="scr on"><button id="accb">👤 Compte</button><button id="prfb"></button>
+ <div id="home" class="scr on"><button id="accb">👤 Compte</button><button id="prfb"></button><button id="rkb">番 Classement</button>
   <div id="hplq">
    <button class="plq big" data-a="play"><i>遊</i><b>Jouer</b><small>Partie classique, défis, survie, coop…</small></button>
    <button class="plq big" data-a="train"><i>鍛</i><b>Entraînement</b><small>Affronte le boss de ton choix</small></button>
@@ -760,6 +770,7 @@ body.mob #tbtns:not([style*=scaleX]){margin-right:env(safe-area-inset-right,0px)
  <div id="toast"></div>
  <div id="pass" class="scr"><h2>Passe de saison <span class="jp">季節</span></h2><p id="psp"></p><div id="psbar"><i></i><b></b></div><div id="psl"></div><div class="row"><button class="btn" id="psall">Tout récupérer</button><button class="btn alt back">Retour</button></div></div>
  <div id="prof" class="scr"><h2>Profil <span class="jp">名札</span></h2><div id="pfw"><div id="pfc"><canvas id="pfcv" width="88" height="88"></canvas><b id="pfn"></b><em id="pft"></em><div id="pflv"><span></span><i><u></u></i><small></small></div><div id="pfbd"></div></div><div id="pfr"><div id="pfst"></div><h4>Titre</h4><div id="pftl" class="pfch"></div><h4>Cadre</h4><div id="pffr" class="pfch"></div><h4>Héros favori</h4><div id="pfhe"></div></div></div><button class="btn alt back">Retour</button></div>
+ <div id="rank" class="scr"><h2>Classement en ligne <span class="jp">番付</span></h2><div class="row" id="rktab"><button data-c="niv">名 Niveau</button><button data-c="surv">耐 Survie</button><button data-c="jour">日 Défi du jour</button><button data-c="partie">物 Meilleure partie</button><button data-c="boss">妖 Boss</button><button data-c="succes">誉 Succès</button></div><div id="rkboss"><button data-d="-1">◀</button><b></b><button data-d="1">▶</button></div><div id="rkl"></div><p id="rkme"></p><div class="row"><button class="btn alt" id="rkref">↻ Actualiser</button><button class="btn alt back">Retour</button></div></div>
  <div id="dly"><div class="dlb"><h3>Connexion quotidienne <span class="jp">日参</span></h3><p id="dlp"></p><div id="dlg"></div><button class="btn" id="dlc">Récupérer</button></div></div>
  <div id="chrono"></div>
  <div id="tuto"></div>
@@ -3986,7 +3997,7 @@ function openAcc(){G.scr='acc';show('acc');const bx=$('accbox');if(!accSite()&&!
  $('accnew').onclick=async()=>{const v=val();if(!v)return;busy(1);accMsg('Création du compte…');try{const j=await rpc('hk_signup',{p:v[0],pw:v[1]});ACC.tok=j.token;ACC.pseudo=j.pseudo;accStore();await accPush();accMsg('Compte créé ✔ Bienvenue '+j.pseudo+' !','ok');accBtn();setTimeout(openAcc,1100)}catch(e){Object.assign(ACC,{tok:'',pseudo:''});accStore();accMsg(accErr(e),'err')}busy(0)};
  $('accin').onclick=async()=>{const v=val();if(!v)return;busy(1);accMsg('Connexion…');try{const r=await rpc('hk_login',{p:v[0],pw:v[1]});if(r.err)throw new Error(r.err);if(r.data&&r.data.hh){const lp=(SV.hh||[]).length>5||(SV.mon|0)>0||Object.keys(SV.ach||{}).length>0;if(lp&&!ACC.okOver){ACC.okOver=1;accMsg('Attention : ta progression sur cet appareil va être remplacée par celle du compte. Clique encore sur « Se connecter » pour confirmer.','err');busy(0);return}ACC.okOver=0;ACC.tok=r.token;ACC.pseudo=r.pseudo;ACC.sync=Date.now();accStore();accMsg('Connecté ✔ Chargement de ta sauvegarde…','ok');setTimeout(()=>accApply(r.data),700)}else{ACC.tok=r.token;ACC.pseudo=r.pseudo;accStore();await accPush();accMsg('Connecté ✔','ok');accBtn();setTimeout(openAcc,900)}}catch(e){if(!ACC.okOver){Object.assign(ACC,{tok:'',pseudo:''});accStore()}accMsg(accErr(e),'err')}busy(0)}}
 $('accb').onclick=e=>{e.stopPropagation();openAcc()};$('accback').onclick=()=>{menu()};
-SBG.acc=SBG.opts;SBG.prof=SBG.opts;SBG.pass=SBG.gal||SBG.opts;
+SBG.acc=SBG.opts;SBG.prof=SBG.opts;SBG.rank=SBG.opts;SBG.pass=SBG.gal||SBG.opts;
 accBtn();
 if(accOn()&&accIn()){(async()=>{try{if(ACC.forcePush){await accPush();return}const r=await accPull();if(r&&r.data&&(r.data._t|0)>(SV._t|0)+2000&&r.data.hh){toast('Sauvegarde en ligne','Chargement de ta progression la plus récente…');setTimeout(()=>accApply(r.data),900)}else if(!r||(SV._t|0)>(r.data&&r.data._t|0))await accPush()}catch(e){}})()}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&accOn()&&accIn()&&accTm){clearTimeout(accTm);accTm=0;accPush(1).catch(()=>{})}});
@@ -4089,8 +4100,8 @@ function pTitles(){const L=lvOf(SV.xpt).L,o=PTIT.filter(t=>L>=t[2]).map(t=>[t[0]
 const PFRM=[['base','Ivoire',['#f3e6c8','#8a7a5a'],()=>1],['bro','Bronze',['#e0a060','#6a3a14'],L=>L>=5],['arg','Argent',['#e8eef8','#7a8aa8'],L=>L>=10],['or','Or',['#ffd86a','#8a5a08'],L=>L>=20],['sak','Sakura',['#ffb0d0','#a03a6a'],()=>(SV.dly&&SV.dly.t|0)>=7],['ver','Vermillon',['#ff6a4a','#7a1008'],()=>Object.keys(SV.pfr||{}).length>0],['cos','Cosmos',['#b8a0ff','#2a1a6a'],()=>(SV.hh||[]).length>=HEROES.length]];
 function pFrames(){const L=lvOf(SV.xpt).L;return PFRM.map(f=>({id:f[0],n:f[1],c:f[2],ok:!!f[3](L)}))}
 function pfGet(){SV.pf=SV.pf||{};const T=pTitles(),F=pFrames().filter(f=>f.ok);const st=SV.st.h||{},fav=Object.entries(st).sort((a,b)=>b[1].t-a[1].t)[0];let h=HEROES.find(x=>x.id===SV.pf.h)||HEROES.find(x=>fav&&x.id===fav[0])||HEROES[0];return {t:(T.find(x=>x[0]===SV.pf.t)||T[0])[1],f:F.find(x=>x.id===SV.pf.f)||F[0],h,lv:lvOf(SV.xpt)}}
-function prfBtn(){const e=$('prfb');if(!e)return;const p=pfGet();e.innerHTML=`<i>${p.lv.L}</i><span>${p.t}</span>`;e.style.setProperty('--fc',p.f.c[0])}
-function openProf(){G.scr='prof';show('prof');const p=pfGet(),L=p.lv;$('pfw').style.setProperty('--fc',p.f.c[0]);$('pfw').style.setProperty('--fd',p.f.c[1]);portrait($('pfcv').getContext('2d'),p.h);$('pfn').textContent=(typeof ACC!=='undefined'&&ACC.pseudo)||'Voyageur anonyme';$('pft').textContent='« '+p.t+' »';
+function prfBtn(){const e=$('prfb');if(!e)return;const p=pfGet();SV.pf=SV.pf||{};SV.pf.tn=p.t;SV.pf.fc=p.f.c[0];SV.pf.hh=p.h.id;e.innerHTML=`<i>${p.lv.L}</i><span>${p.t}</span>`;e.style.setProperty('--fc',p.f.c[0])}
+function openProf(){G.scr='prof';show('prof');const p=pfGet(),L=p.lv;prfBtn();$('pfw').style.setProperty('--fc',p.f.c[0]);$('pfw').style.setProperty('--fd',p.f.c[1]);portrait($('pfcv').getContext('2d'),p.h);$('pfn').textContent=(typeof ACC!=='undefined'&&ACC.pseudo)||'Voyageur anonyme';$('pft').textContent='« '+p.t+' »';
  $('pflv').querySelector('span').textContent='Niveau '+L.L;$('pflv').querySelector('u').style.width=(L.x/L.n*100)+'%';$('pflv').querySelector('small').textContent=L.x+' / '+L.n+' XP';
  const hard=Object.keys(SV.ach||{}).filter(k=>ACHH.has(k)).sort((a,b)=>SV.ach[b]-SV.ach[a]).slice(0,4).map(k=>ACH.find(a=>a[0]===k)).filter(Boolean);$('pfbd').innerHTML=hard.length?hard.map(a=>`<span title="${a[2]} · ${a[3]}"><i>${a[1]}</i>${a[2]}</span>`).join(''):'<small>Débloque des succès difficiles pour les afficher ici</small>';
  const st=SV.st;$('pfst').innerHTML=[['Victoires',st.wins|0],['Boss vaincus',st.kills|0],['Héros',(SV.hh||[]).length+'/'+HEROES.length],['Succès',Object.keys(SV.ach||{}).length+'/'+ACH.length],['Maîtrises ★',mastN()],['Notes S',(SV.cnt&&SV.cnt.gS)|0],['Passe',psTier()+'/'+PST],['Temps',Math.floor((st.time|0)/3600)+' h '+Math.floor((st.time|0)/60)%60+' min']].map(x=>`<div><b>${x[1]}</b><small>${x[0]}</small></div>`).join('');
@@ -4100,6 +4111,27 @@ function openProf(){G.scr='prof';show('prof');const p=pfGet(),L=p.lv;$('pfw').st
 $('prof').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('back'))return;SV.pf=SV.pf||{};if(b.dataset.t)SV.pf.t=b.dataset.t;else if(b.dataset.f){if(b.classList.contains('lk')){toast('Cadre verrouillé',{bro:'Niveau 5',arg:'Niveau 10',or:'Niveau 20',sak:'7 connexions quotidiennes',ver:'Palier 25 d’une passe de saison',cos:'Posséder tous les héros'}[b.dataset.f]||'');return}SV.pf.f=b.dataset.f}else if(b.dataset.h)SV.pf.h=b.dataset.h;else return;svSave();try{sfx.skill()}catch(_){}openProf();prfBtn()});
 $('prfb').onclick=e=>{e.stopPropagation();openProf()};
 Object.assign(window,{openPass,psClaim,psClaimAll,openProf,xpAdd,psTier,lvOf,pfGet});
+
+/* ---------- classement en ligne ---------- */
+const RKC={niv:['Niveau',v=>'Niv. '+lvOf(v).L],surv:['Survie',v=>'Vague '+v],jour:['Défi du jour',v=>fmtT(v)],partie:['Meilleure partie',v=>fmtT(v)],boss:['Boss',v=>(+v).toFixed(1)+' s'],succes:['Succès',v=>v+' / '+ACH.length]};
+function fmtT(t){t=Math.round(+t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function rkBossL(){const L=BOSSES.filter(d=>SV.dex[d.id]);return L.length?L:BOSSES}
+async function openRank(c){G.scr='rank';show('rank');G.rkC=c||G.rkC||'niv';[...$('rktab').children].forEach(b=>b.classList.toggle('on',b.dataset.c===G.rkC));
+ const L=rkBossL();G.rkB=Math.max(0,Math.min(L.length-1,G.rkB|0));$('rkboss').style.display=G.rkC==='boss'?'flex':'none';const bd=L[G.rkB];$('rkboss').querySelector('b').innerHTML=`<span style="color:${bd.col}">${bd.n}</span> <span class="jp">${bd.jp||''}</span>`;
+ const el=$('rkl'),me=$('rkme');try{prfBtn()}catch(e){}
+ if(!accSite()){el.innerHTML=`<div class="rke">Le classement en ligne fonctionne sur le site du jeu.<br><a href="${SITE}" target="_blank">Ouvrir le site ↗</a></div>`;me.textContent='';return}
+ if(!accOn()){el.innerHTML='<div class="rke">Serveur indisponible.</div>';return}
+ el.innerHTML='<div class="rke">Chargement…</div>';me.textContent='';const tk=G.rkT=(G.rkT|0)+1;
+ try{if(accIn())try{await accPush()}catch(e){}const k=G.rkC==='jour'?today():G.rkC==='boss'?bd.id:'';const r=await rpc('hk_top',{cat:G.rkC,k,tok:accIn()?ACC.tok:null});if(tk!==G.rkT)return;const f=RKC[G.rkC][1],my=(ACC.pseudo||'').toLowerCase();
+  el.innerHTML=r.rows.length?r.rows.map(x=>{const pf=x.pf||{},h=HEROES.find(h=>h.id===pf.hh)||HEROES[0],L=lvOf(x.x).L,mine=accIn()&&String(x.p).toLowerCase()===my;return `<div class="rkr${x.r<=3?' top t'+x.r:''}${mine?' me':''}" style="--fc:${/^#[0-9a-f]{3,8}$/i.test(pf.fc||'')?pf.fc:'#f3e6c8'}"><em>${['🥇','🥈','🥉'][x.r-1]||x.r}</em><canvas width="44" height="44" data-h="${h.id}"></canvas><div><b>${esc(x.p)}</b><small>${esc(pf.tn||'Voyageur')}</small></div><i>${L}</i><span>${f(x.v)}</span></div>`}).join(''):'<div class="rke">Personne n’est encore classé ici. Sois le premier !</div>';
+  el.querySelectorAll('canvas[data-h]').forEach(c=>portrait(c.getContext('2d'),HEROES.find(h=>h.id===c.dataset.h)));
+  me.innerHTML=accIn()?(r.me?`Ta place : <b>${r.me.r}ᵉ</b> sur ${r.n} · ${f(r.me.v)}`:`Tu n’es pas encore classé ici (${r.n} joueurs).`):`<a href="#" onclick="openAcc();return false">Crée un compte</a> pour apparaître dans le classement.`}
+ catch(e){if(tk===G.rkT)el.innerHTML='<div class="rke">Pas de connexion au serveur. Réessaie plus tard.</div>'}}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
+$('rktab').onclick=e=>{const b=e.target.closest('button');if(b){try{sfx.skill()}catch(_){}openRank(b.dataset.c)}};
+$('rkboss').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=rkBossL().length;G.rkB=((G.rkB|0)+ +b.dataset.d+n)%n;openRank()};
+$('rkref').onclick=()=>openRank();$('rkb').onclick=e=>{e.stopPropagation();openRank()};
+Object.assign(window,{openRank,openAcc});
 /* ---------- mobile ---------- */
 const MOB=/[?&]mob=1/.test(location.search)||(matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0);
 const TC={mx:0,my:0,ax:0,ay:0,aim:0,fire:0,t:{},used:0};
