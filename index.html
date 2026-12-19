@@ -2359,7 +2359,13 @@ function lose(){if(G.scr!=='fight')return;if(G.mode==='rev'){if(!(G.revPend>0)){
 function pause(on){if(on&&G.scr==='fight'){G.scr='pause';show('pause');$('pinfo').textContent=(MODEN[G.mode]||'')+(G.mode==='train'?'':G.mode==='surv'?' · vague '+(G.stage+1):G.run?' · combat '+(G.stage+1)+' / '+G.run.length:'')+(B?' · '+B.d.n:'')+(runCode()?' · code '+runCode():'')}else if(!on&&G.scr==='pause'){G.scr='fight';show('')}}
 const inRun=()=>!['home','menu','end','train','modes','shop','dex','achs','stats','opts','coopsc'].includes(G.scr)&&G.mode!=='train';
 function askQuit(){if(!inRun()&&G.scr!=='pause'){menu();return}$('qctx').textContent=G.mode==='train'?'Tu quittes l’entraînement.':G.mode==='tuto'?'Tu quittes le tutoriel.':'La progression de cette partie sera perdue.';$('qconf').style.display='flex'}
-function quitRun(){$('qconf').style.display='none';G.stage=0;P=null;Q=null;B=null;bb=[];hb=[];hz=[];fx=[];nums=[];ents=[];tim=[];htim=[];G.bl={};G.blN=0;G.log=[];G.monRun=0;menu()}
+function quitRun(){$('qconf').style.display='none';G.stage=0;P=null;Q=null;B=null;bb=[];hb=[];hz=[];fx=[];nums=[];ents=[];tim=[];htim=[];G.bl={};G.blN=0;G.log=[];G.monRun=0;backMenu()}
+function backMenu(){const m=G.mode,ch=G.chrono,co=G.coop,chg=$('tomenu').textContent==='Changer de héros'&&G.scr==='end';
+ if(m==='tuto'||!m){menu();return}
+ if(m==='train'){G.pm=ch?'chrono':'train';heroScr(0);launch();return}
+ if(m==='rev'){menu();openRev();return}
+ if(chg&&m!=='daily'&&m!=='week'){G.pm=co?'coop':m;heroScr(0);return}
+ menu();openModes()}
 function restartFight(){if(!G.snap)return;for(const [o,v] of G.snap)if(o)Object.assign(o,v);if(P&&P.pl===2&&Q){const t_=P;P=Q;Q=t_}if(B&&B.elite)G.elite=1;bb=[];hb=[];hz=[];fx=[];nums=[];ents=[];tim=[];htim=[];if(G.mode==='train')P=null;fight()}
 
 /* ---------- menu ---------- */
@@ -2557,7 +2563,7 @@ function aiMove(o){if(!B)return [0,0];const lv=G.revLvl|0,aw=34+lv*12;let mx=0,m
   else if(h.k==='z'&&h.kind==='burn'){const dd=Math.hypot(o.x-h.x,o.y-h.y);if(dd<h.r+6){const q=Math.atan2(o.y-h.y,o.x-h.x);mx+=Math.cos(q)*2;my+=Math.sin(q)*2}}}
  if(d<B.r+12){mx-=Math.cos(a)*2.5;my-=Math.sin(a)*2.5}
  if(o.x<BD.x0+18)mx+=1.5;if(o.x>BD.x1-18)mx-=1.5;if(o.y<BD.y0+22)my+=1.5;if(o.y>BD.y1-10)my-=1.5;return [mx,my]}$('b-opts').onclick=openOpts;$('b-tuto').onclick=tutoStart;
-$('play').onclick=()=>go('story');$('fight').onclick=fight;$('again').onclick=()=>{G.winA=null;$('wincv').style.display='none';if(G.mode==='rev'){go('rev');return}if(G.mode==='week'){go('week');return}if(G.mode==='tuto'){tutoStart()}else if(G.mode==='train'){fight()}else if(G.retry){G.retry=false;intro()}else go(G.coop?'coop':G.mode,G.replay?{seed:G.seed}:null)};$('tomenu').onclick=()=>{G.winA=null;$('wincv').style.display='none';menu()};$('resume').onclick=()=>pause(false);$('quit').onclick=askQuit;$('qyes').onclick=quitRun;$('qno').onclick=()=>$('qconf').style.display='none';$('iquit').onclick=askQuit;$('mquit').onclick=askQuit;$('pbtn').onclick=()=>pause(true);$('prestart').onclick=restartFight;$('popts').onclick=()=>{G.optBack=1;openOpts()};
+$('play').onclick=()=>go('story');$('fight').onclick=fight;$('again').onclick=()=>{G.winA=null;$('wincv').style.display='none';if(G.mode==='rev'){go('rev');return}if(G.mode==='week'){go('week');return}if(G.mode==='tuto'){tutoStart()}else if(G.mode==='train'){fight()}else if(G.retry){G.retry=false;intro()}else go(G.coop?'coop':G.mode,G.replay?{seed:G.seed}:null)};$('tomenu').onclick=()=>{G.winA=null;$('wincv').style.display='none';backMenu()};$('resume').onclick=()=>pause(false);$('quit').onclick=askQuit;$('qyes').onclick=quitRun;$('qno').onclick=()=>$('qconf').style.display='none';$('iquit').onclick=askQuit;$('mquit').onclick=askQuit;$('pbtn').onclick=()=>pause(true);$('prestart').onclick=restartFight;$('popts').onclick=()=>{G.optBack=1;openOpts()};
 $('trainbtn').onclick=()=>{G.scr='train';show('train');const tc=G.tcat??-1;$('tcat').innerHTML=`<button data-c="-1" class="${tc<0?'on':''}">全 Tous <i>${BOSSES.length}</i></button>`+CATS.map((c,k)=>`<button data-c="${k}" class="${tc===k?'on':''}" style="--k:${c[2]}">${c[1]} ${c[0]} <i>${c[3].length}</i></button>`).join('');$('tboss').innerHTML=BOSSES.map((d,i)=>[d,i]).filter(([d])=>tc<0||CATOF(d.id)===tc).sort((a,b)=>CATOF(a[0].id)-CATOF(b[0].id)||a[1]-b[1]).map(([d,i])=>{const lk=!SECU(i),ct=CATS[CATOF(d.id)];return `<button class="card${lk?' locked':''}" data-b="${i}" style="--c:${lk?'#555':d.col}"><em class="ck" style="color:${ct[2]}">${ct[1]}</em><canvas class="px" width="64" height="64"></canvas><b>${lk?'???':d.n}</b><small>${lk?'封印':d.jp}</small></button>`}).join('');[...$('tboss').children].forEach(b=>drawInto(b.querySelector('canvas').getContext('2d'),BOSSES[+b.dataset.b]));const nn=$('tboss').children.length;$('tboss').style.cssText=tc<0?'':`grid-template-columns:repeat(${nn},calc(29px*var(--s)))!important;justify-content:center`};
 $('tcat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G.tcat=+b.dataset.c;$('trainbtn').onclick()});
 $('tboss').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||b.classList.contains('locked'))return;G.mode='train';G.god=!G.chrono&&$('tgod').checked;G.trPas=!G.chrono&&$('tpas').checked;G.trRep=null;G.stage=+b.dataset.b;P=null;fight()});
@@ -2575,7 +2581,8 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowd
  else if($('qconf').style.display==='flex'){if(k==='escape')$('qconf').style.display='none';if(k==='enter')quitRun()}
  else if(G.scr==='pause'&&(k==='escape'||k==='p'))pause(false);
  else if(k==='escape'&&['intro','map','bless'].includes(G.scr))askQuit();
- else if(k==='escape'&&['end','modes','shop','dex','achs','stats','coopsc','train','gal','revsc'].includes(G.scr)){G.winA=null;$('wincv').style.display='none';menu()}
+ else if(k==='escape'&&G.scr==='end'){G.winA=null;$('wincv').style.display='none';backMenu()}
+ else if(k==='escape'&&['modes','shop','dex','achs','stats','coopsc','train','gal','revsc'].includes(G.scr)){G.winA=null;$('wincv').style.display='none';menu()}
  else if(k==='escape'&&G.scr==='opts')$('opts').querySelector('.back').click();
  else if(menuNav(k)){}
  else if(G.scr==='menu'){const NH=HEROES.length;if(k==='arrowright'||k==='d'){G.hero=(G.hero+1)%NH;info();snap()}if(k==='arrowleft'||k==='q'){G.hero=(G.hero+NH-1)%NH;info();snap()}if(k==='arrowdown'||k==='s'){G.hero=(G.hero+15)%NH;info();snap()}if(k==='arrowup'||k==='z'){G.hero=(G.hero+NH-15)%NH;info();snap()}if(k==='enter')launch();if(k==='escape')$('hsback').click()}
