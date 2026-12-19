@@ -295,6 +295,57 @@ body{display:grid;place-items:center}
 #sk.nw .md-f.used .runes{animation:none;opacity:.3}
 @keyframes mdSpin{to{transform:rotate(1turn)}}
 @keyframes mdGlow{0%,100%{filter:drop-shadow(0 0 calc(1.5px*var(--s)) var(--uc))}50%{filter:drop-shadow(0 0 calc(5px*var(--s)) var(--uc)) brightness(1.15)}}
+/* ==== style rétro (boutons pixel) ==== */
+:root{--u:calc(1px*var(--s))}
+.btn,.mini,.dif,#pbtn,#mute,#tplay,.md{--pc:polygon(calc(var(--u)*2) 0,calc(100% - var(--u)*2) 0,calc(100% - var(--u)*2) var(--u),calc(100% - var(--u)) var(--u),calc(100% - var(--u)) calc(var(--u)*2),100% calc(var(--u)*2),100% calc(100% - var(--u)*2),calc(100% - var(--u)) calc(100% - var(--u)*2),calc(100% - var(--u)) calc(100% - var(--u)),calc(100% - var(--u)*2) calc(100% - var(--u)),calc(100% - var(--u)*2) 100%,calc(var(--u)*2) 100%,calc(var(--u)*2) calc(100% - var(--u)),var(--u) calc(100% - var(--u)),var(--u) calc(100% - var(--u)*2),0 calc(100% - var(--u)*2),0 calc(var(--u)*2),var(--u) calc(var(--u)*2),var(--u) var(--u),calc(var(--u)*2) var(--u))}
+.btn,.mini,.dif,#pbtn,#mute,#tplay{clip-path:var(--pc);border:0!important;border-radius:0!important;transition:none!important;font-family:DotGothic16,monospace!important;-webkit-font-smoothing:none;image-rendering:pixelated}
+.btn{--bg:#d8283c;--hl:#ff8a78;--sh:#7a0c1e;--fr:#1a0610;background:var(--bg)!important;color:#fff6d8!important;text-shadow:var(--u) var(--u) 0 var(--sh)!important;letter-spacing:.08em;padding:calc(3px*var(--s)) calc(11px*var(--s)) calc(5px*var(--s))!important;
+ box-shadow:inset 0 0 0 var(--u) var(--fr),inset calc(var(--u)*2) calc(var(--u)*2) 0 var(--hl),inset calc(var(--u)*-2) calc(var(--u)*-3) 0 var(--sh)!important}
+.btn.alt{--bg:#2a1d4a;--hl:#5a4890;--sh:#0c0818;--fr:#ffd84a;color:#ffd84a!important;text-shadow:var(--u) var(--u) 0 #000!important}
+.btn:hover,.btn:focus-visible{--bg:#f03c50;filter:none!important;outline:0!important}
+.btn.alt:hover,.btn.alt:focus-visible{--bg:#3e2c6c}
+.btn:hover:before,.btn:focus-visible:before{content:'▶';position:absolute;margin-left:calc(-8px*var(--s));animation:rtBlink .5s steps(2) infinite}
+.btn{position:relative}
+.btn:active{transform:translateY(var(--u));box-shadow:inset 0 0 0 var(--u) var(--fr),inset calc(var(--u)*-2) calc(var(--u)*-1) 0 var(--hl),inset calc(var(--u)*2) calc(var(--u)*2) 0 var(--sh)!important}
+.mini,#pbtn,#mute{background:#1a1230!important;color:#ffd84a!important;box-shadow:inset 0 0 0 var(--u) #ffd84a99,inset var(--u) var(--u) 0 calc(var(--u)*1) #3a2c60,inset calc(var(--u)*-1) calc(var(--u)*-2) 0 #07040e!important;padding-bottom:calc(2px*var(--s))!important}
+#pbtn,#mute{color:#fff!important;box-shadow:inset 0 0 0 var(--u) #ffffff88,inset calc(var(--u)*-1) calc(var(--u)*-2) 0 #000!important;background:#0c0818dd!important}
+.mini:hover,#pbtn:hover,#mute:hover{background:#3a2458!important}
+.mini:active,#pbtn:active,#mute:active{transform:translateY(var(--u))}
+.dif{background:#0b0718!important;box-shadow:inset 0 0 0 var(--u) #ffffff44,inset calc(var(--u)*-1) calc(var(--u)*-2) 0 #000!important}
+.dif.on,.dif.sel,.dif:hover{background:var(--c,#ffd84a)!important;color:#0b0718!important;box-shadow:inset 0 0 0 var(--u) #fff,inset calc(var(--u)*-1) calc(var(--u)*-2) 0 #0006!important;text-shadow:none!important}
+#tplay{background:#d8283c!important;box-shadow:inset 0 0 0 var(--u) #1a0610,inset calc(var(--u)*2) calc(var(--u)*2) 0 #ff8a78,inset calc(var(--u)*-2) calc(var(--u)*-3) 0 #7a0c1e!important;color:#fff6d8!important}
+@keyframes rtBlink{50%{opacity:0}}
+/* médaillons -> tuiles pixel */
+#sk.nw .md:before,#sk.nw .ring,#sk.nw .disc,#sk.nw .disc:after,#sk.nw .md.pop:after,#sk.nw .fire,#sk.nw .runes{border-radius:0!important}
+#sk.nw .md:before{inset:calc(var(--u)*-1);clip-path:var(--pc);background:#000;box-shadow:none}
+#sk.nw .ring{clip-path:var(--pc);-webkit-mask:none;mask:none;background:#3a3048}
+#sk.nw .md.ready .ring,#sk.nw .md-a .ring{background:var(--rc)}
+#sk.nw .disc{inset:calc(var(--u)*1.5);clip-path:var(--pc);background:color-mix(in srgb,var(--hc) 30%,#1a1028)!important;box-shadow:inset var(--u) var(--u) 0 color-mix(in srgb,var(--hc) 55%,#fff3),inset calc(var(--u)*-1) calc(var(--u)*-1.5) 0 #0009}
+#sk.nw .md-f .disc{background:color-mix(in srgb,var(--uc) 35%,#1c0612)!important}
+#sk.nw .disc:after{background:repeating-linear-gradient(#0000 0 var(--u),#0000002a var(--u) calc(var(--u)*2))}
+#sk.nw .disc:before{content:'';position:absolute;left:0;right:0;top:0;height:calc((1 - var(--p))*100%);background:#07040ccc;border-bottom:var(--u) solid #fff4;z-index:1}
+#sk.nw .md.ready .disc:before,#sk.nw .md-a .disc:before{display:none}
+#sk.nw .md.cool .kj{opacity:.35}
+#sk.nw .md.cool .disc{filter:none}
+#sk.nw .kj{font-family:"Noto Serif JP",serif;text-shadow:var(--u) var(--u) 0 #000!important;z-index:2;position:relative}
+#sk.nw .cd{font-family:DotGothic16,monospace;text-shadow:var(--u) var(--u) 0 #000,calc(var(--u)*-1) 0 0 #000,0 calc(var(--u)*-1) 0 #000!important}
+#sk.nw .md.ready{filter:none;animation:rtReady 1s steps(2) infinite}
+#sk.nw .md-a.ready{animation:none}
+#sk.nw kbd{border-radius:0!important;transform:none!important;background:#d8283c!important;border:0!important;box-shadow:0 0 0 var(--u) #000,inset 0 calc(var(--u)*-.8) 0 #7a0c1e!important;padding:0 calc(1.2px*var(--s)) calc(.4px*var(--s))!important;top:calc(var(--u)*-1.5)!important;right:calc(var(--u)*-1.5)!important}
+#sk.nw span{border-radius:0!important;border:0!important;background:#07040c!important;box-shadow:0 0 0 calc(var(--u)*.5) #ffffff33}
+#sk.nw .md.pop{animation:rtPop .36s steps(3)}
+#sk.nw .md.pop:after{clip-path:none;border-width:var(--u)}
+#sk.nw .fire{inset:calc(var(--u)*-2.2);background:none;-webkit-mask:none;mask:none;border:var(--u) dashed #ffb52e}
+#sk.nw .md-s.ready .fire{animation:rtBlink .35s steps(2) infinite}
+#sk.nw .runes{inset:calc(var(--u)*-2.4);animation:rtBlink 1.2s steps(2) infinite!important}
+#sk.nw .runes.r2{inset:calc(var(--u)*-4);animation-delay:.6s!important}
+#sk.nw .md-f.ready{animation:rtReady 1s steps(2) infinite}
+#sk.nw .md-f.act{filter:brightness(1.25)}
+#sk.nw .md-f.act .runes{animation-duration:.3s!important;border-color:#fff}
+#sk.nw .md-f.used .runes{animation:none!important}
+#sk.nw .stamp{border-radius:0}
+@keyframes rtPop{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes rtReady{50%{filter:brightness(1.3)}}
 </style>
 </head>
 <body>
