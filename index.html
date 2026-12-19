@@ -669,13 +669,21 @@ body.mob #tbtns:not([style*=scaleX]){margin-right:env(safe-area-inset-right,0px)
 .rkr.top{background:linear-gradient(90deg,#3a2a0ad8,#120c22d8)}.rkr.t1{box-shadow:0 0 calc(5px*var(--s)) #ffd86a88}.rkr.me{outline:calc(.7px*var(--s)) solid #9effa0;box-shadow:0 0 calc(5px*var(--s)) #9effa066}
 .rke{padding:calc(8px*var(--s));font-size:calc(5.4px*var(--s));opacity:.85;text-align:center}.rke a,#rkme a{color:#ffd86a}#rkme{font-size:calc(5.2px*var(--s));margin:0}#rkme b{color:#9effa0}
 #tdl{display:block;margin-top:calc(1px*var(--s));font-size:calc(4.6px*var(--s));color:#f3e6c8;opacity:.8;letter-spacing:.04em}
+
+#tagb{font-size:calc(5.4px*var(--s))}
+#tagh{position:absolute;left:calc(5px*var(--s));bottom:calc(27px*var(--s));display:none;align-items:center;gap:calc(2px*var(--s));width:calc(80px*var(--s));padding:calc(1.2px*var(--s)) calc(2.5px*var(--s));background:#0c0818c8;border:calc(.5px*var(--s)) solid var(--c);border-radius:calc(2px*var(--s));opacity:.92}
+#tagh canvas{width:calc(11px*var(--s));height:calc(11px*var(--s));image-rendering:pixelated;filter:saturate(.7)}#tagh div{flex:1;min-width:0}#tagh b{display:block;font-size:calc(4.4px*var(--s));color:var(--c);white-space:nowrap;overflow:hidden}#tagh .bar{height:calc(2.4px*var(--s))}#tagh small{display:block;font-size:calc(3.6px*var(--s));opacity:.85;white-space:nowrap}#tagh u{text-decoration:none;color:#ffd86a}
+#tagh.ko{filter:grayscale(1);opacity:.5}#tagh.cb{border-color:#ffd86a;box-shadow:0 0 calc(5px*var(--s)) #ffd86a;animation:achcP 1.2s infinite}#tagh.cb small{color:#ffd86a}
+#tagp{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:#05030acc}#tagp.on{display:flex}#tagp p{font-size:calc(4.6px*var(--s))}
+#tagl{display:grid;grid-template-columns:repeat(8,1fr);gap:calc(2px*var(--s));margin:calc(3px*var(--s)) 0 calc(5px*var(--s))}#tagl button{display:flex;flex-direction:column;align-items:center;padding:calc(1px*var(--s));background:#120c22;border:calc(.5px*var(--s)) solid #ffffff22;border-radius:calc(1.5px*var(--s));color:#f3e6c8;cursor:var(--cP,pointer);font:inherit}#tagl button.on{border-color:#ffd86a;box-shadow:0 0 calc(4px*var(--s)) #ffd86a}#tagl canvas{width:calc(14px*var(--s));height:calc(14px*var(--s));image-rendering:pixelated}#tagl small{font-size:calc(3.4px*var(--s));white-space:nowrap;overflow:hidden;max-width:100%}#tagl i{font-style:normal;font-size:calc(9px*var(--s));line-height:calc(14px*var(--s));color:#ff6a5a}
+#tbT{display:none;right:calc(23vmin*var(--tz));bottom:calc(41vmin*var(--tz));width:calc(13vmin*var(--tz))!important;height:calc(13vmin*var(--tz))!important;background:radial-gradient(circle at 40% 35%,#2a8a6acc,#08241add)!important}
 </style>
 </head>
 <body>
 <div id="wrap">
  <canvas id="cv" width="384" height="216"></canvas>
  <div id="hud">
-  <div id="q2"><b id="q2n"></b><div class="bar"><i id="q2hp"></i></div><small id="q2sk"></small></div>
+  <div id="tagh"><canvas width="44" height="44"></canvas><div><b></b><div class="bar"><i></i></div><small></small></div></div><div id="q2"><b id="q2n"></b><div class="bar"><i id="q2hp"></i></div><small id="q2sk"></small></div>
   <div id="boss"><b id="bname">—</b><div class="bar"><i id="bhp"></i></div></div>
   <div id="me"><canvas id="hpic" class="px" width="44" height="44"></canvas><div><b id="hname">—</b><div class="bar"><i id="hhp"></i></div></div></div>
   <div id="sk"></div>
@@ -714,7 +722,7 @@ body.mob #tbtns:not([style*=scaleX]){margin-right:env(safe-area-inset-right,0px)
   <div id="cards"></div>
   <div id="hsel"></div>
   <div id="info"></div>
-  <div class="row" id="hsrow"><button class="btn alt" id="hsback">Retour</button><button id="seal" title="Combattre (Entrée)"><b>戦</b><small>Combattre</small></button></div>
+  <div class="row" id="hsrow"><button class="btn alt" id="hsback">Retour</button><button class="btn alt" id="tagb">双 Duo</button><button id="seal" title="Combattre (Entrée)"><b>戦</b><small>Combattre</small></button></div>
   <div id="legacy" hidden><button id="play"></button><button id="trainbtn"></button><button class="mini" id="b-modes">⚔ Modes</button><button class="mini" id="b-shop">⛩ Boutique</button><button class="mini" id="b-dex">📜 Bestiaire</button><button class="mini" id="b-ach">🏆 Succès</button><button class="mini" id="b-gal">🖼 Galerie</button><button class="mini" id="b-ill">🎴 Illustrations</button><button class="mini" id="b-stats">📊 Stats</button><button class="mini" id="b-opts">⚙ Options</button><button class="mini" id="b-tuto">❓ Tuto</button><span id="monv"></span></div>
  </div>
 
@@ -772,6 +780,7 @@ body.mob #tbtns:not([style*=scaleX]){margin-right:env(safe-area-inset-right,0px)
  <div id="pass" class="scr"><h2>Passe de saison <span class="jp">季節</span></h2><p id="psp"></p><div id="psbar"><i></i><b></b></div><div id="psl"></div><div class="row"><button class="btn" id="psall">Tout récupérer</button><button class="btn alt back">Retour</button></div></div>
  <div id="prof" class="scr"><h2>Profil <span class="jp">名札</span></h2><div id="pfw"><div id="pfc"><canvas id="pfcv" width="88" height="88"></canvas><b id="pfn"></b><em id="pft"></em><div id="pflv"><span></span><i><u></u></i><small></small></div><div id="pfbd"></div></div><div id="pfr"><div id="pfst"></div><h4>Titre</h4><div id="pftl" class="pfch"></div><h4>Cadre</h4><div id="pffr" class="pfch"></div><h4>Héros favori</h4><div id="pfhe"></div></div></div><button class="btn alt back">Retour</button></div>
  <div id="rank" class="scr"><h2>Classement en ligne <span class="jp">番付</span></h2><div class="row" id="rktab"><button data-c="niv">名 Niveau</button><button data-c="surv">耐 Survie</button><button data-c="jour">日 Défi du jour</button><button data-c="partie">物 Meilleure partie</button><button data-c="boss">妖 Boss</button><button data-c="succes">誉 Succès</button></div><div id="rkboss"><button data-d="-1">◀</button><b></b><button data-d="1">▶</button></div><div id="rkl"></div><p id="rkme"></p><div class="row"><button class="btn alt" id="rkref">↻ Actualiser</button><button class="btn alt back">Retour</button></div></div>
+ <div id="tagp"><div class="dlb"><h3>Partenaire de duo <span class="jp">双</span></h3><p>Il attend sur le banc : <b>Shift</b> pour changer en combat · relais auto si ton héros tombe · les deux supers pleins = <b>attaque combinée</b></p><div id="tagl"></div><button class="btn alt" id="tagx">Fermer</button></div></div>
  <div id="dly"><div class="dlb"><h3>Connexion quotidienne <span class="jp">日参</span></h3><p id="dlp"></p><div id="dlg"></div><button class="btn" id="dlc">Récupérer</button></div></div>
  <div id="chrono"></div>
  <div id="tuto"></div>
@@ -783,7 +792,7 @@ body.mob #tbtns:not([style*=scaleX]){margin-right:env(safe-area-inset-right,0px)
 </div>
 
 <div id="tch"><div class="tst" id="tsL"><i></i></div><div class="tst" id="tsR"><i></i></div><span class="tgh" id="tghL">◀ glisse pour bouger</span><span class="tgh" id="tghR">glisse pour viser et tirer ▶</span>
-<div id="tbtns"><button id="tbP" data-a="p"><b>返<small>Parade</small></b></button><button id="tbE" data-a="e"><b>E<small></small></b></button><button id="tbR" data-a="r"><b>R<small></small></b></button><button id="tbS" data-a="s"><b>超<small>Super</small></b></button><button id="tbU" data-a="u"><b>奥<small>Ultime</small></b></button></div></div>
+<div id="tbtns"><button id="tbP" data-a="p"><b>返<small>Parade</small></b></button><button id="tbE" data-a="e"><b>E<small></small></b></button><button id="tbR" data-a="r"><b>R<small></small></b></button><button id="tbS" data-a="s"><b>超<small>Super</small></b></button><button id="tbU" data-a="u"><b>奥<small>Ultime</small></b></button><button id="tbT" data-a="tag"><b>替<small>Relais</small></b></button></div></div>
 <div id="rot"><b>📱</b>Tourne ton téléphone<small style="font-size:3.5vmin;color:#c8c0e0">Hyakki Yakō se joue en paysage</small></div>
 <script>
 {
@@ -3294,7 +3303,7 @@ function loop(now){requestAnimationFrame(loop);const dt0=Math.min(.05,(now-last)
  if(G.scr==='fight'){if(G.cut){cutTick(dt0);if(G.cut)(G.cut.boss?drawP2Cut:G.cut.awk?drawAwkCut:drawCut)(G.cut);else draw()}else if(G.intro){introTick(dt0);draw();if(G.intro)drawIntro()}else{upd(dt);draw()}hud()}
  else if(G.scr==='end'&&B&&!B.dead&&P){draw()}
  else if(G.scr==='menu'||G.scr==='home'||G.scr==='modes'){heroBg(dt);menuFx(dt,1);ultMenuAnim()}else if(G.scr==='gacha'){gachaBg(dt);gaDraw(dt)}else if(SBG[G.scr]){SBG[G.scr](bgT())}else if(['intro','gacha'].includes(G.scr)||!B){heroBg(dt);menuFx(dt,0)}
- try{tdFx(dt0)}catch(e){}if(G.scr==='gal')galDraw(dt0);if(G.scr==='end'&&G.winA)drawWin(dt0)}
+ try{tdFx(dt0)}catch(e){}if(G.scr==='fight'&&TG)try{tagTick(dt)}catch(e){}if(G.scr==='gal')galDraw(dt0);if(G.scr==='end'&&G.winA)drawWin(dt0)}
 function start(d){svLoad();try{gInit()}catch(e){}for(const h of HEROES)applySkin(h);if(!SV.tuto)setTimeout(()=>toast('Nouveau ? Essaie le tutoriel','Plaque 学 Tuto sur l’accueil'),1200);let s=d&&d.hero!=null?d:null;if(!s){try{s=JSON.parse(localStorage.getItem('gardiens')||'{}')}catch(e){s={}}}if(s.hero!=null&&HOWN(s.hero))G.hero=s.hero|0;if(s.diff!=null)G.diff=clamp(s.diff|0,0,3);if(s.unl)G.unl=clamp(s.unl|0,0,7);
  G.hero=clamp(G.hero,0,HEROES.length-1);menu();requestAnimationFrame(loop)}
 /* ---------- ULTIMES ---------- */
@@ -4149,6 +4158,31 @@ function tdFx(dt){if(SV.opt.tod===0)return;const sc=G.scr,fi=sc==='fight';if(!(f
  if(sc==='home'&&G.tdL!==ph+se){G.tdL=ph+se;const e=$('tdl');if(e)e.textContent=TDSE[se][0]+' '+TDSE[se][1]+' · '+TDPH[ph][0]+' '+TDPH[ph][1]}}
 OPTS.push(['tod','Cycle jour/nuit et saisons','Lumière selon l’heure réelle, sakura, lucioles, feuilles ou neige selon la saison',[[1,'Oui'],[0,'Non']]],['arz','Arène réduite (mobile)','Laisse de la place aux boutons tactiles en combat',[[1,'Oui'],[0,'Non']]]);
 Object.assign(window,{tdNow,tdSet:(ph,se)=>{G.tdF=ph?[ph,se]:null;G.tdP=[];G.tdL=null}});
+
+/* ---------- duo de héros (relais) ---------- */
+let TG=null;G.tagCd=0;
+const tagOk=()=>!G.coop&&!['rev','tuto'].includes(G.mode)&&!['coop'].includes(G.pm);
+function tagIdx(){const i=SV.tagH;return i!=null&&HEROES[i]&&i!==G.hero&&HOWN(i)?i:null}
+function tagLbl(){const b=$('tagb');if(!b)return;const i=tagIdx(),ok=!['coop','rev','tuto'].includes(G.pm||'story');b.style.display=ok?'':'none';b.innerHTML=i==null?'双 Duo':'双 Duo : <b style="color:'+HEROES[i].c+'">'+HEROES[i].n+'</b>'}
+function tagOpen(){$('tagl').innerHTML='<button data-i="-1" class="'+(tagIdx()==null?'on':'')+'"><i>✕</i><small>Aucun</small></button>'+HEROES.map((h,i)=>HOWN(i)&&i!==G.hero?`<button data-i="${i}" class="${tagIdx()===i?'on':''}" style="--c:${h.c}"><canvas width="44" height="44"></canvas><small>${h.n}</small></button>`:'').join('');$('tagl').querySelectorAll('canvas').forEach(c=>portrait(c.getContext('2d'),HEROES[+c.parentNode.dataset.i]));$('tagp').classList.add('on')}
+$('tagb').onclick=e=>{e.stopPropagation();tagOpen()};$('tagx').onclick=()=>$('tagp').classList.remove('on');
+$('tagl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;SV.tagH=i<0?null:i;svSave();try{sfx.skill()}catch(_){}$('tagp').classList.remove('on');tagLbl()};
+function tagInit(){if(!tagOk()||tagIdx()==null){TG=null;return}const fresh=G.stage===0||!TG||(TG.h!==HEROES[tagIdx()]&&P.h!==HEROES[tagIdx()]);if(fresh){if(P.h!==HEROES[G.hero]){P=newHero(HEROES[G.hero]);P.pl=1}TG=newHero(HEROES[tagIdx()]);TG.pl=1}else{if(TG.hp<=0)TG.hp=Math.round(TG.max*.3);Object.assign(TG,{cd:{a:0,e:0,r:0},inv:0,stun:0,root:0,slow:0,poison:0,stone:0,swing:0,dash:null,charge:0})}G.tagCd=0;tagHud(1)}
+function tagSwap(force){if(G.scr!=='fight'||!TG||!P||TG.hp<=0||G.intro||G.cut||G.vic)return false;if(!force&&(G.tagCd>0||P.hp<=0||P.stun>0))return false;
+ const o=P;Object.assign(TG,{x:o.x,y:o.y,face:o.face,inv:Math.max(TG.inv||0,force?2:.6),kx:0,ky:0,dash:null,charge:0});o.dash=null;o.charge=0;P=TG;TG=o;G.tagCd=1.2;
+ P.sup=Math.min(100,(P.sup||0)+8);{const gh=G.hero;G.hero=HEROES.indexOf(P.h);try{buildSkills()}catch(e){}G.hero=gh}try{puff(P.x,P.y-6,P.h.c,26,110,.55);puff(TG.x,TG.y-6,TG.h.c,12,70,.4);sfx.skill()}catch(e){}addNum(P,force?'RELAIS !':'⇄ '+P.h.n,P.h.c);G.shake=Math.max(G.shake||0,.12);
+ if(force)banner('Relais !',P.h.n+' prend la place de '+TG.h.n,1.3);tagHud(1);return true}
+function tagCombo(){const a=P,b=TG;try{useSkill.base('s')}catch(e){}const sv=P;Object.assign(b,{x:a.x,y:a.y,face:a.face});P=b;try{SK[b.h.id].s()}catch(e){}b.sup=0;P=sv;
+ if(B&&!B.dead){const d=Math.round(B.max*.06+40);try{hitBoss(d)}catch(e){}addNum(B,'合 '+d,'#ffd86a')}banner('合 Attaque combinée',a.h.n+' × '+b.h.n,1.4);G.shake=.5;try{puff(a.x,a.y-6,a.h.c,30,140,.7);puff(a.x,a.y-6,b.h.c,30,140,.7);sfx.sup()}catch(e){}ach('tagC')}
+function tagTick(dt){if(!TG)return;G.tagCd=Math.max(0,G.tagCd-dt);if(TG.hp>0&&!(B&&B.dead)){TG.hp=Math.min(TG.max,TG.hp+TG.max*.02*dt);TG.sup=Math.min(100,(TG.sup||0)+3*dt)}for(const k of ['a','e','r'])TG.cd[k]=Math.max(0,TG.cd[k]-dt);for(const k of ['inv','stun','root','invis','shield','stone','swing','poison'])if(TG[k]>0)TG[k]=Math.max(0,TG[k]-dt);G.tagHT=(G.tagHT||0)-dt;if(G.tagHT<=0){G.tagHT=.15;tagHud()}}
+function tagHud(full){const e=$('tagh');if(!e)return;const on=!!TG&&G.scr==='fight';e.style.display=on?'flex':'none';if(!on)return;if(full)portrait(e.querySelector('canvas').getContext('2d'),TG.h);e.style.setProperty('--c',TG.h.c);e.querySelector('b').textContent=TG.h.n+' · '+Math.max(0,Math.ceil(TG.hp))+'/'+TG.max;e.querySelector('i').style.width=Math.max(0,TG.hp/TG.max*100)+'%';
+ const cb=P&&P.sup>=100&&TG.sup>=100&&TG.hp>0;e.classList.toggle('ko',TG.hp<=0);e.classList.toggle('cb',!!cb);e.querySelector('small').innerHTML=TG.hp<=0?'K.O.':cb?'合 Super = attaque combinée !':(G.tagCd>0?'⇄ dans '+G.tagCd.toFixed(1)+' s':'<u>Shift</u> ⇄ relais')+' · super '+Math.floor(TG.sup)+'%';const tb=$('tbT');if(tb)tb.style.display=TG?'':'none'}
+{const _ss=startStage;startStage=function(){const r=_ss.apply(this,arguments);try{tagInit()}catch(e){}return r};
+ const _lo=lose;lose=function(){if(G.scr==='fight'&&TG&&TG.hp>0&&P&&P.hp<=0&&tagSwap(1))return;return _lo.apply(this,arguments)};
+ const _us=useSkill;useSkill=function(k){if(k==='s'&&TG&&TG.hp>0&&P&&P.sup>=100&&TG.sup>=100&&G.scr==='fight'&&!P.ai&&P.hp>0&&!(B&&B.dead)){tagCombo();return}return _us.apply(this,arguments)};useSkill.base=_us;
+ const _hs=heroScr;heroScr=function(){const r=_hs.apply(this,arguments);TG=null;try{tagHud();tagLbl()}catch(e){}return r};for(const [k,f] of [['lose',lose],['useSkill',useSkill],['startStage',startStage],['heroScr',heroScr]])if(k in window)window[k]=f}
+addEventListener('keydown',e=>{if(e.key==='Shift'&&!e.repeat&&G.scr==='fight'&&TG){if(tagSwap())e.preventDefault()}});
+ACH.push(['tagC','合','Duo parfait','Déclencher une attaque combinée en duo']);Object.assign(window,{tagSwap,tagOpen,tagG:()=>TG});
 /* ---------- mobile ---------- */
 const MOB=/[?&]mob=1/.test(location.search)||(matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0);
 const TC={mx:0,my:0,ax:0,ay:0,aim:0,fire:0,t:{},used:0};
@@ -4168,7 +4202,7 @@ if(MOB){document.body.classList.add('mob');
  const _u=ultStart;ultStart=function(o){if(o&&!o.ai)VB([30,40,70]);return _u.apply(this,arguments)};
  const _v=vicStart;vicStart=function(){VB([60,40,120]);return _v.apply(this,arguments)};
 }
-function tcAct(a){const P1=plN(1);if(G.scr!=='fight'||!P1)return;if(a==='p')asPl(P1,doParry);else if(a==='u')asPl(P1,ultGo);else asPl(P1,()=>useSkill(a))}
+function tcAct(a){const P1=plN(1);if(G.scr!=='fight'||!P1)return;if(a==='tag'){tagSwap();return}if(a==='p')asPl(P1,doParry);else if(a==='u')asPl(P1,ultGo);else asPl(P1,()=>useSkill(a))}
 function tcTick(){if(!MOB)return;const f=G.scr==='fight';document.body.classList.toggle('tfight',f);if(!f){if(TC.fire){M.down=false;TC.fire=0}if(TC.mx||TC.my||TC.aim){TC.t={};TC.mx=TC.my=TC.aim=0;$('tsL').classList.remove('on');$('tsR').classList.remove('on')}return}
  const tch=$('tch');tch.style.setProperty('--tz',SV.opt.tsz||1);tch.style.setProperty('--to',SV.opt.top||.6);tch.classList.toggle('inv',!!SV.opt.tinv);
  const P1=plN(1);if(!P1)return;const auto=SV.opt.taim===1,mag=Math.hypot(TC.ax,TC.ay);
