@@ -505,7 +505,7 @@ body{display:grid;place-items:center}
  <div id="cutin"><canvas class="px" width="44" height="44"></canvas><div><small id="cuth"></small><b id="cuts"></b></div></div>
  <button id="gback" title="Retour (Échap)">◀ Retour</button>
  <button id="mute" title="Son (M)">Son : oui</button>
- <button id="pbtn" title="Pause (Échap)">⏸ Pause</button>
+ <button id="pbtn" title="Pause (Espace ou Échap)">⏸ Pause</button>
  <div id="qconf"><div><b>Quitter la partie ?</b><span id="qctx">La progression de cette partie sera perdue.</span><div class="row"><button class="btn" id="qyes">Quitter</button><button class="btn alt" id="qno">Annuler</button></div></div></div>
  <div id="title"><canvas width="384" height="216"></canvas><div class="tt"><div class="tk">百鬼夜行</div><h2>HYAKKI YAKŌ</h2><div class="ts">LA NUIT DES CENT YŌKAI</div></div><button id="tplay"><span class="ar">▶</span>PLAY<span class="ar r">◀</span><i class="kj">始</i></button><div class="th">Clique sur PLAY ou appuie sur Entrée</div></div>
 
@@ -590,7 +590,7 @@ body{display:grid;place-items:center}
  <div id="tuto"></div>
  <div id="pause" class="scr">
   <h2>Pause</h2>
-  <p class="hint">ZQSD bouger · souris viser · clic attaque · clic droit parade · F ultime · E et R compétences · A super · Échap pause<br>Manette : stick G bouger · stick D viser · RT attaque · LT/X parade · LB/RB compétences · Y super · Start pause</p>
+  <p class="hint">ZQSD bouger · souris viser · clic attaque · clic droit parade · F ultime · E et R compétences · A super · Espace ou Échap pause<br>Manette : stick G bouger · stick D viser · RT attaque · LT/X parade · LB/RB compétences · Y super · Start pause</p>
   <p id="pinfo"></p><div class="row"><button class="btn" id="resume">▶ Reprendre</button><button class="btn alt" id="prestart">↺ Recommencer le combat</button><button class="btn alt" id="popts">⚙ Options</button><button class="btn alt" id="pphoto">📷 Photo</button><button class="btn alt" id="quit">⌂ Quitter au menu</button></div>
  </div>
 </div>
@@ -2930,11 +2930,11 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowd
  if(e.repeat){keys[k]=true;return}keys[k]=true;
  if(G.scr==='fight'&&G.vic&&(k==='enter'||k===' ')){vicSkip();return}if(G.scr==='fight'&&G.mode==='train'&&k==='t'&&!G.cut&&!G.intro&&B&&!B.dead){trCycle();return}
  if(G.scr==='photo'){if(k==='escape')photoOff();if(k==='enter')photoSave();return}
- if(G.scr==='fight'&&G.mode==='rev'){const i={e:1,r:2,a:3}[k];if(i)revAtk(i);if(k==='escape'||k==='p')pause(true);return}
+ if(G.scr==='fight'&&G.mode==='rev'){const i={e:1,r:2,a:3}[k];if(i)revAtk(i);if(k==='escape'||k==='p'||k===' '&&!act1(k)&&!(typeof act2==='function'&&act2(k)))pause(true);return}
  if(G.scr==='fight'&&G.intro&&['enter',' ','escape'].includes(k)){G.intro=null;return}
- if(G.scr==='fight'){const p1=plN(1),a1=act1(k);if(p1&&a1&&!(G.coop&&act2(k))){asPl(p1,()=>a1==='ult'?ultGo():a1==='p'?doParry():useSkill(a1))}const a2_=G.coop?(act2(k)||(e.code.startsWith('Numpad')?KEY2[e.code]:null)):null;if(a2_){const p2=plN(2),a=a2_;if(p2)asPl(p2,()=>a==='p'?doParry():a==='u'?ultGo():useSkill(a))}if(k==='escape'||k==='p')pause(true)}
+ if(G.scr==='fight'){const p1=plN(1),a1=act1(k);if(p1&&a1&&!(G.coop&&act2(k))){asPl(p1,()=>a1==='ult'?ultGo():a1==='p'?doParry():useSkill(a1))}const a2_=G.coop?(act2(k)||(e.code.startsWith('Numpad')?KEY2[e.code]:null)):null;if(a2_){const p2=plN(2),a=a2_;if(p2)asPl(p2,()=>a==='p'?doParry():a==='u'?ultGo():useSkill(a))}if(k==='escape'||k==='p'||k===' '&&!act1(k)&&!(typeof act2==='function'&&act2(k)))pause(true)}
  else if($('qconf').style.display==='flex'){if(k==='escape')$('qconf').style.display='none';if(k==='enter')quitRun()}
- else if(G.scr==='pause'&&(k==='escape'||k==='p'))pause(false);
+ else if(G.scr==='pause'&&(k==='escape'||k==='p'||k===' '))pause(false);
  else if(k==='escape'&&['intro','map','bless'].includes(G.scr))askQuit();
  else if(k==='escape'&&G.scr==='end'){G.winA=null;$('wincv').style.display='none';backMenu()}
  else if(k==='escape'&&['modes','shop','dex','achs','stats','coopsc','train','gal','revsc','ill','gacha'].includes(G.scr)){if(G.gres){if(G.ga&&G.ga.ph!=='sum')gaSum();else gClose()}else scrBack()}
