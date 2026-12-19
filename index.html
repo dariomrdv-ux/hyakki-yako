@@ -297,8 +297,8 @@ body{display:grid;place-items:center}
 @keyframes mdGlow{0%,100%{filter:drop-shadow(0 0 calc(1.5px*var(--s)) var(--uc))}50%{filter:drop-shadow(0 0 calc(5px*var(--s)) var(--uc)) brightness(1.15)}}
 /* ==== style rétro (boutons pixel) ==== */
 :root{--u:calc(1px*var(--s))}
-.btn,.mini,.dif,#pbtn,#mute,#tplay,.md{--pc:polygon(calc(var(--u)*2) 0,calc(100% - var(--u)*2) 0,calc(100% - var(--u)*2) var(--u),calc(100% - var(--u)) var(--u),calc(100% - var(--u)) calc(var(--u)*2),100% calc(var(--u)*2),100% calc(100% - var(--u)*2),calc(100% - var(--u)) calc(100% - var(--u)*2),calc(100% - var(--u)) calc(100% - var(--u)),calc(100% - var(--u)*2) calc(100% - var(--u)),calc(100% - var(--u)*2) 100%,calc(var(--u)*2) 100%,calc(var(--u)*2) calc(100% - var(--u)),var(--u) calc(100% - var(--u)),var(--u) calc(100% - var(--u)*2),0 calc(100% - var(--u)*2),0 calc(var(--u)*2),var(--u) calc(var(--u)*2),var(--u) var(--u),calc(var(--u)*2) var(--u))}
-.btn,.mini,.dif,#pbtn,#mute,#tplay{clip-path:var(--pc);border:0!important;border-radius:0!important;transition:none!important;font-family:DotGothic16,monospace!important;-webkit-font-smoothing:none;image-rendering:pixelated}
+.btn,.mini,.dif,#pbtn,#mute,.md{--pc:polygon(calc(var(--u)*2) 0,calc(100% - var(--u)*2) 0,calc(100% - var(--u)*2) var(--u),calc(100% - var(--u)) var(--u),calc(100% - var(--u)) calc(var(--u)*2),100% calc(var(--u)*2),100% calc(100% - var(--u)*2),calc(100% - var(--u)) calc(100% - var(--u)*2),calc(100% - var(--u)) calc(100% - var(--u)),calc(100% - var(--u)*2) calc(100% - var(--u)),calc(100% - var(--u)*2) 100%,calc(var(--u)*2) 100%,calc(var(--u)*2) calc(100% - var(--u)),var(--u) calc(100% - var(--u)),var(--u) calc(100% - var(--u)*2),0 calc(100% - var(--u)*2),0 calc(var(--u)*2),var(--u) calc(var(--u)*2),var(--u) var(--u),calc(var(--u)*2) var(--u))}
+.btn,.mini,.dif,#pbtn,#mute{clip-path:var(--pc);border:0!important;border-radius:0!important;transition:none!important;font-family:DotGothic16,monospace!important;-webkit-font-smoothing:none;image-rendering:pixelated}
 .btn{--bg:#d8283c;--hl:#ff8a78;--sh:#7a0c1e;--fr:#1a0610;background:var(--bg)!important;color:#fff6d8!important;text-shadow:var(--u) var(--u) 0 var(--sh)!important;letter-spacing:.08em;padding:calc(3px*var(--s)) calc(11px*var(--s)) calc(5px*var(--s))!important;
  box-shadow:inset 0 0 0 var(--u) var(--fr),inset calc(var(--u)*2) calc(var(--u)*2) 0 var(--hl),inset calc(var(--u)*-2) calc(var(--u)*-3) 0 var(--sh)!important}
 .btn.alt{--bg:#2a1d4a;--hl:#5a4890;--sh:#0c0818;--fr:#ffd84a;color:#ffd84a!important;text-shadow:var(--u) var(--u) 0 #000!important}
@@ -313,7 +313,6 @@ body{display:grid;place-items:center}
 .mini:active,#pbtn:active,#mute:active{transform:translateY(var(--u))}
 .dif{background:#0b0718!important;box-shadow:inset 0 0 0 var(--u) #ffffff44,inset calc(var(--u)*-1) calc(var(--u)*-2) 0 #000!important}
 .dif.on,.dif.sel,.dif:hover{background:var(--c,#ffd84a)!important;color:#0b0718!important;box-shadow:inset 0 0 0 var(--u) #fff,inset calc(var(--u)*-1) calc(var(--u)*-2) 0 #0006!important;text-shadow:none!important}
-#tplay{background:#d8283c!important;box-shadow:inset 0 0 0 var(--u) #1a0610,inset calc(var(--u)*2) calc(var(--u)*2) 0 #ff8a78,inset calc(var(--u)*-2) calc(var(--u)*-3) 0 #7a0c1e!important;color:#fff6d8!important}
 @keyframes rtBlink{50%{opacity:0}}
 /* médaillons -> tuiles pixel */
 #sk.nw .md:before,#sk.nw .ring,#sk.nw .disc,#sk.nw .disc:after,#sk.nw .md.pop:after,#sk.nw .fire,#sk.nw .runes{border-radius:0!important}
@@ -346,6 +345,25 @@ body{display:grid;place-items:center}
 #sk.nw .stamp{border-radius:0}
 @keyframes rtPop{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
 @keyframes rtReady{50%{filter:brightness(1.3)}}
+/* ==== bouton PLAY arcade ==== */
+#title #tplay{--u:calc(1px*var(--s));--k:#1a0610;--g:#ffd84a;--g2:#ff9a2a;top:calc(124px*var(--s));overflow:hidden;font:700 calc(15px*var(--s))/1 DotGothic16,monospace;letter-spacing:.3em;padding:calc(6px*var(--s)) calc(14px*var(--s)) calc(8px*var(--s)) calc(18px*var(--s));color:#fff6d8;text-shadow:calc(var(--u)*2) calc(var(--u)*2) 0 #5a0814;border:0;border-radius:0;-webkit-font-smoothing:none;
+ background:linear-gradient(#ff5a4a 0 46%,#e0283c 46% 78%,#b8182e 78%);
+ box-shadow:inset 0 calc(var(--u)*2) 0 #ffa090,inset 0 calc(var(--u)*-2) 0 #7a0c1e,
+  0 calc(var(--u)*-1) 0 0 var(--k),0 var(--u) 0 0 var(--k),calc(var(--u)*-1) 0 0 0 var(--k),var(--u) 0 0 0 var(--k),
+  0 calc(var(--u)*-2) 0 var(--u) var(--g),0 calc(var(--u)*2) 0 var(--u) var(--g2),calc(var(--u)*-1) 0 0 var(--u) var(--g),var(--u) 0 0 var(--u) var(--g2),
+  0 calc(var(--u)*-3) 0 var(--u) var(--k),0 calc(var(--u)*3) 0 var(--u) var(--k),calc(var(--u)*-2) 0 0 calc(var(--u)*2) var(--k),calc(var(--u)*2) 0 0 calc(var(--u)*2) var(--k),
+  0 calc(var(--u)*6) 0 calc(var(--u)*1) #5a0814,0 0 calc(var(--u)*16) #ffb02a88;
+ animation:tpArc 1s steps(1) infinite}
+#title #tplay:before{content:'';position:absolute;inset:0;background:linear-gradient(105deg,#0000 0 40%,#fff9 40% 46%,#0000 46% 52%,#fff6 52% 55%,#0000 55%);background-size:300% 100%;background-repeat:no-repeat;animation:tpShine 2.6s steps(14) infinite;pointer-events:none}
+#title #tplay .ar{display:inline-block;color:var(--g);font-size:.7em;letter-spacing:0;margin-right:.5em;vertical-align:.12em;animation:tpBl .5s steps(1) infinite;text-shadow:var(--u) var(--u) 0 #5a0814}
+#title #tplay .ar.r{margin:0 0 0 .1em;animation-delay:.25s}
+#title #tplay .kj{position:absolute;right:calc(2px*var(--s));top:calc(1px*var(--s));font:700 calc(5px*var(--s)) "Noto Serif JP",serif;font-style:normal;letter-spacing:0;color:#fff6d8;background:#7a0c1e;padding:0 calc(1px*var(--s));text-shadow:none;opacity:.85}
+#title #tplay:hover{background:linear-gradient(#ff7a64 0 46%,#f03c50 46% 78%,#c82034 78%);--g:#fff6b0}
+#title #tplay:active{transform:translateX(-50%) translateY(calc(var(--u)*2))}
+#title.go #tplay{animation:none!important;transform:translateX(-50%) scale(1.5);opacity:0;transition:transform .35s,opacity .35s}
+@keyframes tpArc{0%{transform:translateX(-50%)}50%{transform:translateX(-50%) translateY(calc(var(--u)*-1))}}
+@keyframes tpShine{0%{background-position:150% 0}60%,100%{background-position:-60% 0}}
+@keyframes tpBl{50%{opacity:.15}}
 </style>
 </head>
 <body>
@@ -363,7 +381,7 @@ body{display:grid;place-items:center}
  <button id="mute" title="Son (M)">Son : oui</button>
  <button id="pbtn" title="Pause (Échap)">⏸ Pause</button>
  <div id="qconf"><div><b>Quitter la partie ?</b><span id="qctx">La progression de cette partie sera perdue.</span><div class="row"><button class="btn" id="qyes">Quitter</button><button class="btn alt" id="qno">Annuler</button></div></div></div>
- <div id="title"><canvas width="384" height="216"></canvas><div class="tt"><div class="tk">百鬼夜行</div><h2>HYAKKI YAKŌ</h2><div class="ts">LA NUIT DES CENT YŌKAI</div></div><button id="tplay">▶ PLAY</button><div class="th">Clique sur PLAY ou appuie sur Entrée</div></div>
+ <div id="title"><canvas width="384" height="216"></canvas><div class="tt"><div class="tk">百鬼夜行</div><h2>HYAKKI YAKŌ</h2><div class="ts">LA NUIT DES CENT YŌKAI</div></div><button id="tplay"><span class="ar">▶</span>PLAY<span class="ar r">◀</span><i class="kj">始</i></button><div class="th">Clique sur PLAY ou appuie sur Entrée</div></div>
 
 
  <div id="menu" class="scr on">
