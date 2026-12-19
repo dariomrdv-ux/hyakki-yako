@@ -496,7 +496,7 @@ body.mob.tfight #tch{display:block}
 .tst i{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:radial-gradient(#fff,#cfc0ff);box-shadow:0 0 8px #fff8}
 .tst.on{display:block}#tsR i{background:radial-gradient(#fff,#ff9a7a)}
 .tgh{position:fixed;bottom:5vmin;font:600 3.2vmin DotGothic16,sans-serif;color:#fff;opacity:calc(var(--to)*.7);pointer-events:none;text-shadow:0 1px 2px #000}
-#tghL{left:6vmin}#tghR{right:6vmin;bottom:auto;top:16vmin}
+#tghL{left:6vmin;bottom:24vmin}#tghR{right:6vmin;bottom:auto;top:16vmin}
 #tbtns{position:fixed;right:0;bottom:0;width:calc(64vmin*var(--tz));height:calc(70vmin*var(--tz));pointer-events:none}
 #tch.inv #tbtns{right:auto;left:0;transform:scaleX(-1)}#tch.inv #tbtns b{transform:scaleX(-1)}
 #tch.inv #tghL{left:auto;right:6vmin}#tch.inv #tghR{right:auto;left:6vmin}
@@ -3740,6 +3740,7 @@ if(AC.state==='suspended')AC.resume();
 const MOB=/[?&]mob=1/.test(location.search)||(matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0);
 const TC={mx:0,my:0,ax:0,ay:0,aim:0,fire:0,t:{},used:0};
 if(MOB){document.body.classList.add('mob');
+ {const th=document.querySelector('#title .th');if(th)th.textContent='Touche PLAY pour commencer';const tm=['Glisse le pouce sur la gauche de l’écran : rejoins le cercle doré.','Glisse le pouce sur la droite de l’écran pour viser et tirer : touche le yōkai 15 fois.',null,'Bouton 返 Parade juste avant qu’un projectile te touche : réussis 3 parades.','Utilise ton bouton E, puis ton bouton R.','Ta jauge de super est pleine : bouton 超 Super.',null];tm.forEach((v,i)=>{if(v&&TUTO[i])TUTO[i][1]=v})}
  OPTS.push(['taim','Visée auto (mobile)','Le héros vise et tire tout seul sur le boss · le joystick droit reste utilisable',[[0,'Non'],[1,'Oui']]],['tsz','Taille des boutons tactiles','',[[.8,'Petit'],[1,'Moyen'],[1.25,'Grand']]],['top','Opacité des boutons tactiles','',[[.35,'Discret'],[.6,'Normal'],[.9,'Opaque']]],['tinv','Inverser les contrôles tactiles','Boutons à gauche, déplacement à droite',[[0,'Non'],[1,'Oui']]],['vib','Vibrations','Coups reçus, ultime et victoire',[[1,'Oui'],[0,'Non']]],['tfs','Plein écran au lancement','',[[1,'Oui'],[0,'Non']]]);
  let fs1=0;addEventListener('pointerdown',()=>{if(fs1)return;fs1=1;try{if(SV.opt.tfs!==0&&!document.fullscreenElement){const el=document.documentElement,r=(el.requestFullscreen||el.webkitRequestFullscreen);if(r){const q=r.call(el,{navigationUI:'hide'});if(q&&q.then)q.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}}catch(e){}},true);
  const tch=$('tch'),R0=()=>innerHeight*.15*(SV.opt.tsz||1);
