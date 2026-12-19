@@ -668,6 +668,7 @@ body.mob #tbtns:not([style*=scaleX]){margin-right:env(safe-area-inset-right,0px)
 .rkr i{font-style:normal;min-width:calc(8px*var(--s));height:calc(8px*var(--s));line-height:calc(8px*var(--s));text-align:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,var(--fc) 60%,#3a2a08);color:#2a1404;font-weight:700;font-size:calc(4.2px*var(--s))}.rkr span{min-width:calc(40px*var(--s));text-align:right;color:#ffd86a;font-size:calc(5.6px*var(--s))}
 .rkr.top{background:linear-gradient(90deg,#3a2a0ad8,#120c22d8)}.rkr.t1{box-shadow:0 0 calc(5px*var(--s)) #ffd86a88}.rkr.me{outline:calc(.7px*var(--s)) solid #9effa0;box-shadow:0 0 calc(5px*var(--s)) #9effa066}
 .rke{padding:calc(8px*var(--s));font-size:calc(5.4px*var(--s));opacity:.85;text-align:center}.rke a,#rkme a{color:#ffd86a}#rkme{font-size:calc(5.2px*var(--s));margin:0}#rkme b{color:#9effa0}
+#tdl{display:block;margin-top:calc(1px*var(--s));font-size:calc(4.6px*var(--s));color:#f3e6c8;opacity:.8;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -705,7 +706,7 @@ body.mob #tbtns:not([style*=scaleX]){margin-right:env(safe-area-inset-right,0px)
     <button class="plq" data-a="pass"><i>季</i><b>Passe <span id="hpas"></span></b></button>
    </div>
   </div>
-  <div id="hhero"><div class="hglow"></div><canvas id="hbig" class="px" width="132" height="132"></canvas><b id="hhn"></b><small id="hhe"></small></div>
+  <div id="hhero"><div class="hglow"></div><canvas id="hbig" class="px" width="132" height="132"></canvas><b id="hhn"></b><small id="hhe"></small><small id="tdl"></small></div>
  </div>
  <div id="menu" class="scr">
   <h2 id="hsh">Choisis ton gardien <span class="jp">守</span></h2>
@@ -3293,7 +3294,7 @@ function loop(now){requestAnimationFrame(loop);const dt0=Math.min(.05,(now-last)
  if(G.scr==='fight'){if(G.cut){cutTick(dt0);if(G.cut)(G.cut.boss?drawP2Cut:G.cut.awk?drawAwkCut:drawCut)(G.cut);else draw()}else if(G.intro){introTick(dt0);draw();if(G.intro)drawIntro()}else{upd(dt);draw()}hud()}
  else if(G.scr==='end'&&B&&!B.dead&&P){draw()}
  else if(G.scr==='menu'||G.scr==='home'||G.scr==='modes'){heroBg(dt);menuFx(dt,1);ultMenuAnim()}else if(G.scr==='gacha'){gachaBg(dt);gaDraw(dt)}else if(SBG[G.scr]){SBG[G.scr](bgT())}else if(['intro','gacha'].includes(G.scr)||!B){heroBg(dt);menuFx(dt,0)}
- if(G.scr==='gal')galDraw(dt0);if(G.scr==='end'&&G.winA)drawWin(dt0)}
+ try{tdFx(dt0)}catch(e){}if(G.scr==='gal')galDraw(dt0);if(G.scr==='end'&&G.winA)drawWin(dt0)}
 function start(d){svLoad();try{gInit()}catch(e){}for(const h of HEROES)applySkin(h);if(!SV.tuto)setTimeout(()=>toast('Nouveau ? Essaie le tutoriel','Plaque 学 Tuto sur l’accueil'),1200);let s=d&&d.hero!=null?d:null;if(!s){try{s=JSON.parse(localStorage.getItem('gardiens')||'{}')}catch(e){s={}}}if(s.hero!=null&&HOWN(s.hero))G.hero=s.hero|0;if(s.diff!=null)G.diff=clamp(s.diff|0,0,3);if(s.unl)G.unl=clamp(s.unl|0,0,7);
  G.hero=clamp(G.hero,0,HEROES.length-1);menu();requestAnimationFrame(loop)}
 /* ---------- ULTIMES ---------- */
@@ -4132,6 +4133,22 @@ $('rktab').onclick=e=>{const b=e.target.closest('button');if(b){try{sfx.skill()}
 $('rkboss').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=rkBossL().length;G.rkB=((G.rkB|0)+ +b.dataset.d+n)%n;openRank()};
 $('rkref').onclick=()=>openRank();$('rkb').onclick=e=>{e.stopPropagation();openRank()};
 Object.assign(window,{openRank,openAcc});
+
+/* ---------- cycle jour/nuit + saisons ---------- */
+const TDPH={aube:['暁','Aube'],jour:['昼','Jour'],crep:['夕','Crépuscule'],nuit:['夜','Nuit']},TDSE={pr:['春','Printemps'],et:['夏','Été'],au:['秋','Automne'],hi:['冬','Hiver']};
+function tdNow(){const d=new Date(),h=d.getHours()+d.getMinutes()/60,m=d.getMonth()+1;const ph=G.tdF&&G.tdF[0]||(h<5?'nuit':h<7.5?'aube':h<17?'jour':h<19.5?'crep':'nuit'),se=G.tdF&&G.tdF[1]||(m>=3&&m<=5?'pr':m>=6&&m<=8?'et':m>=9&&m<=11?'au':'hi');return {ph,se}}
+const TDG={jour:[['screen','#4a98ff',.1],['soft-light','#fff0b0',.55],['overlay','#ffe090',.14]],aube:[['screen','#ff9a8a',.16],['soft-light','#ffd0a0',.3]],crep:[['multiply','#ffa060',.38],['screen','#ff5a2a',.09]],nuit:[['multiply','#5a6ab8',.22]]};
+function tdFx(dt){if(SV.opt.tod===0)return;const sc=G.scr,fi=sc==='fight';if(!(fi||sc==='home'||sc==='menu'||sc==='modes'||SBG[sc])||sc==='gal')return;if(fi&&(!B||G.intro))return;
+ const {ph,se}=tdNow(),k=fi?.35:1;X.save();for(const [op,c,a] of TDG[ph]){X.globalCompositeOperation=op;X.globalAlpha=a*k;X.fillStyle=c;X.fillRect(0,0,W,H)}X.restore();
+ const P=G.tdP=G.tdP||[],N=fi?10:34;dt=Math.min(dt||0,.05);G.tdT=(G.tdT||0)+dt;
+ while(P.length<N){const fly=se==='et';P.push({x:Math.random()*W,y:fly?H*.35+Math.random()*H*.6:-Math.random()*H,v:fly?0:8+Math.random()*14,s:Math.random()*6.28,r:Math.random()})}
+ for(const p of P){p.s+=dt;if(se==='et'){p.x+=Math.cos(p.s*.7+p.r*9)*10*dt;p.y+=Math.sin(p.s*.9+p.r*5)*7*dt;const a=.35+.65*Math.max(0,Math.sin(p.s*2+p.r*20));X.globalAlpha=a*.35;rc(p.x-1,p.y-1,3,3,'#e8ff8a');X.globalAlpha=a;rc(p.x,p.y,1,1,'#fbffd0')}
+  else{p.y+=p.v*dt*(se==='hi'?.7:1);p.x+=(Math.sin(p.s*1.3+p.r*7)*(se==='hi'?6:14)+(se==='hi'?0:8))*dt;const c=se==='pr'?(p.r<.5?'#ffb8d8':'#ffd8ea'):se==='au'?(p.r<.33?'#e8502a':p.r<.66?'#f08a2a':'#c83a2a'):'#f4f8ff';X.globalAlpha=se==='hi'?.85:.9;if(se==='hi')rc(p.x,p.y,p.r<.3?2:1,p.r<.3?2:1,c);else{const f=Math.sin(p.s*3+p.r*9)>0;rc(p.x,p.y,f?2:1,f?1:2,c);if(se==='au'&&p.r>.5)rc(p.x+1,p.y+1,1,1,c)}}
+  X.globalAlpha=1;if(p.y>H+4||p.x>W+6||p.x<-6||(se==='et'&&(p.y<H*.2||p.y>H))){Object.assign(p,se==='et'?{x:Math.random()*W,y:H*.4+Math.random()*H*.55}:{x:Math.random()*W-30,y:-4})}}
+ if(P.length>N)P.length=N;
+ if(sc==='home'&&G.tdL!==ph+se){G.tdL=ph+se;const e=$('tdl');if(e)e.textContent=TDSE[se][0]+' '+TDSE[se][1]+' · '+TDPH[ph][0]+' '+TDPH[ph][1]}}
+OPTS.push(['tod','Cycle jour/nuit et saisons','Lumière selon l’heure réelle, sakura, lucioles, feuilles ou neige selon la saison',[[1,'Oui'],[0,'Non']]],['arz','Arène réduite (mobile)','Laisse de la place aux boutons tactiles en combat',[[1,'Oui'],[0,'Non']]]);
+Object.assign(window,{tdNow,tdSet:(ph,se)=>{G.tdF=ph?[ph,se]:null;G.tdP=[];G.tdL=null}});
 /* ---------- mobile ---------- */
 const MOB=/[?&]mob=1/.test(location.search)||(matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0);
 const TC={mx:0,my:0,ax:0,ay:0,aim:0,fire:0,t:{},used:0};
