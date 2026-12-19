@@ -612,6 +612,20 @@ html,body{cursor:var(--cD,default)}button,a,summary,select,label[for],[onclick]{
 @keyframes nwtS{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
 .nwn{position:relative;box-shadow:0 0 0 calc(.5px*var(--s)) #ffd86a,0 0 calc(4px*var(--s)) #ffd86a66!important}
 #galsk button.nwn{margin-top:calc(2.5px*var(--s))}
+
+#dly{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:radial-gradient(#0a0612cc,#05030aee)}#dly.on{display:flex;animation:dlyI .35s ease-out}
+@keyframes dlyI{from{opacity:0}}
+.dlb{width:calc(250px*var(--s));padding:calc(7px*var(--s)) calc(8px*var(--s));text-align:center;background:linear-gradient(#2a1a10,#160c08);border:calc(1px*var(--s)) solid #ffd86a;border-radius:calc(3px*var(--s));box-shadow:0 0 0 calc(1.5px*var(--s)) #3a1a08,0 0 calc(18px*var(--s)) #ffb84a55;animation:dlyB .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes dlyB{from{transform:scale(.7) translateY(calc(10px*var(--s)));opacity:0}}
+.dlb h3{margin:0;color:#ffd86a;font-size:calc(9px*var(--s));text-shadow:0 0 calc(4px*var(--s)) #ff9a3a}.dlb p{margin:calc(2px*var(--s)) 0 calc(5px*var(--s));font-size:calc(5px*var(--s));color:#f3e6c8}.dlb p b{color:#ffd86a}
+#dlg{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(3px*var(--s));margin-bottom:calc(6px*var(--s))}
+.dld{position:relative;display:flex;flex-direction:column;align-items:center;padding:calc(2.5px*var(--s)) 0;background:#120c22d8;border:calc(.6px*var(--s)) solid #ffffff22;border-radius:calc(2px*var(--s));color:#f3e6c8}
+.dld small{font-size:calc(4px*var(--s));opacity:.75}.dld i{font-style:normal;font-size:calc(11px*var(--s));color:#ffd86a;line-height:1.2}.dld b{font-size:calc(4.2px*var(--s));font-weight:400}
+.dld.big{grid-column:span 2;background:linear-gradient(#3a2208,#1a0e06);border-color:#ffd86a99}.dld.big i{color:#ff9a3a;text-shadow:0 0 calc(4px*var(--s)) #ff9a3a}
+.dld.ok{opacity:.55}.dld u{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:calc(14px*var(--s));color:#e8282a;text-shadow:0 0 0 #000;transform:rotate(-12deg);font-weight:700}
+.dld.now{border-color:#ffd86a;box-shadow:0 0 0 calc(.6px*var(--s)) #ffd86a,0 0 calc(6px*var(--s)) #ffd86aaa;animation:achcP 1.4s ease-in-out infinite;transform:translateY(calc(-1px*var(--s)))}
+.dld.pop{animation:dlyP .5s}@keyframes dlyP{40%{transform:scale(1.18)}}
+#dlc{font-size:calc(6px*var(--s))}
 </style>
 </head>
 <body>
@@ -711,6 +725,7 @@ html,body{cursor:var(--cD,default)}button,a,summary,select,label[for],[onclick]{
 <div id="defis" class="scr"><h2>Défis <span class="jp">挑戦</span></h2><div class="row" id="dftab"><button data-t="d" class="on">日 Quotidien</button><button data-t="w">週 Hebdo</button><button data-t="m">⚔ Du jour / semaine</button><button data-t="h">英 Héros</button></div><p id="dfp"></p><div id="dfl"></div><button class="btn alt back">Retour</button></div>
 <div id="achs" class="scr"><h2>Succès <span class="jp">実績</span></h2><p id="achp"></p><div id="achl"></div><button class="btn alt back">Retour</button></div>
  <div id="toast"></div>
+ <div id="dly"><div class="dlb"><h3>Connexion quotidienne <span class="jp">日参</span></h3><p id="dlp"></p><div id="dlg"></div><button class="btn" id="dlc">Récupérer</button></div></div>
  <div id="chrono"></div>
  <div id="tuto"></div>
  <div id="pause" class="scr">
@@ -2604,7 +2619,7 @@ function backMenu(){const m=G.mode,ch=G.chrono,co=G.coop,chg=$('tomenu').textCon
 function restartFight(){if(!G.snap)return;for(const [o,v] of G.snap)if(o)Object.assign(o,v);if(P&&P.pl===2&&Q){const t_=P;P=Q;Q=t_}if(B&&B.elite)G.elite=1;bb=[];hb=[];hz=[];fx=[];nums=[];ents=[];tim=[];htim=[];if(G.mode==='train')P=null;fight()}
 
 /* ---------- menu ---------- */
-function menu(){heroScr(1);achBadge();nwBadge();try{dfBadge()}catch(e){}const n=achPend().length;if(n&&!G.achN){G.achN=1;setTimeout(()=>toast('札 Ofuda à récupérer !',n+' succès t’attendent · plaque 誉 Succès'),600)}}
+function menu(){heroScr(1);achBadge();nwBadge();try{if(dlyCan()&&!G.dlyS){G.dlyS=1;setTimeout(()=>{if(G.scr==='home')dlyOpen()},900)}}catch(e){}try{dfBadge()}catch(e){}const n=achPend().length;if(n&&!G.achN){G.achN=1;setTimeout(()=>toast('札 Ofuda à récupérer !',n+' succès t’attendent · plaque 誉 Succès'),600)}}
 function heroScr(hm){G.scr=hm?'home':'menu';if(hm)G.pm=null;G.mode='story';G.rules=null;G.wx=null;G.revPend=0;G.winA=null;$('wincv').style.display='none';$('photo').style.display='none';G.chrono=0;G.coop=0;Q=null;G.tuto=null;G.seed=null;$('tuto').style.display='none';$('q2').style.display='none';$('chrono').style.display='none';$('train').querySelector('h2').textContent='Entraînement';if(G.heroPrev!=null){G.hero=G.heroPrev;G.heroPrev=null}if(G.diffPrev!=null){G.diff=G.diffPrev;G.diffPrev=null}$('monv').textContent='◎ '+SV.mon+' mon'+(mastN()?' · ★ '+mastN():'');$('monv').title=mastN()?mastTitle()+' · '+mastN()+' boss maîtrisés':'';show(hm?'home':'menu');setTimeout(placeMac,0);music(-1);
  $('cards').innerHTML=HEROES.map((h,i)=>`<button class="card${i===G.hero?' sel':''}${HOWN(i)?'':' lk'}" data-i="${i}" style="--c:${h.c}">${HOWN(i)?'':`<em class="lki">${GDEF[h.id]?'挑':'祈'}</em>`}<i class="kj">${EK[h.el]||''}</i><canvas class="px" width="44" height="44"></canvas><span><b>${h.n}</b><small>${h.el}</small></span></button>`).join('');
  [...$('cards').children].forEach((b,i)=>{portrait(b.querySelector('canvas').getContext('2d'),HEROES[i])});nwGrid('cards',h=>nwH(h)||(HOWN(HEROES.indexOf(h))&&nwC(h)>0));
@@ -3992,6 +4007,21 @@ function nwMark(h,root,cell){if(!root)return;let ch=0;root.querySelectorAll('but
 function nwSeeH(h){if(nwH(h)){SV.seen.h[h.id]=1;svSave();nwBadge()}}
 function nwGrid(id,dotF){const g=$(id);if(!g)return;[...g.children].forEach((b,i)=>{if(HEROES[i])nwDot(b,dotF(HEROES[i]))})}
 Object.assign(window,{nwBadge,nwC,nwH});
+
+const DLR=[['mon',300,'文','300 mon'],['ofu',2,'札','2 ofuda'],['mon',500,'文','500 mon'],['ofu',3,'札','3 ofuda'],['frag',3,'魂','3 fragments'],['ofu',5,'札','5 ofuda'],['skin',0,'衣','Skin surprise']];
+function dlyCan(){SV.dly=SV.dly||{d:'',n:0,t:0};return SV.dly.d!==today()}
+function dlyOpen(){SV.dly=SV.dly||{d:'',n:0,t:0};const can=dlyCan(),cur=SV.dly.n%7;$('dlp').innerHTML=can?`Jour <b>${cur+1}</b> · reviens chaque jour pour de meilleures récompenses`:`Déjà récupéré aujourd’hui · revient demain pour le jour <b>${cur+1}</b>`;
+ $('dlg').innerHTML=DLR.map((r,i)=>`<div class="dld${i<cur?' ok':''}${i===cur&&can?' now':''}${i===6?' big':''}"><small>Jour ${i+1}</small><i>${r[2]}</i><b>${r[3]}</b>${i<cur?'<u>✓</u>':''}</div>`).join('');
+ $('dlc').textContent=can?'Récupérer':'Fermer';$('dly').classList.add('on')}
+function dlyClaim(){if(!dlyCan()){$('dly').classList.remove('on');return}const cur=SV.dly.n%7,r=DLR[cur];let txt=r[3];
+ if(r[0]==='mon')addMon(r[1]);else if(r[0]==='ofu')SV.ofu=(SV.ofu|0)+r[1];
+ else if(r[0]==='frag'){const lk=GPOOL().filter(x=>!SV.hh.includes(x));if(!lk.length){addMon(800);txt='800 mon'}else{const id=lk[Math.random()*lk.length|0];let n=fragOf(id)+r[1];if(n>=FRN){SV.hh.push(id);delete SV.frag[id];txt='Nouveau héros : '+hName(id)}else{SV.frag[id]=n;txt=r[1]+' fragments de '+hName(id)+' ('+n+'/'+FRN+')'}}}
+ else{const L=[];for(const h of HEROES)for(const k of [1,2,3,4])if(!SV.own[h.id+'_'+k])L.push([h,k]);if(!L.length){addMon(1500);txt='1500 mon'}else{const [h,k]=L[Math.random()*L.length|0];SV.own[h.id+'_'+k]=1;txt='Skin '+skinDef(h,k).n+' · '+h.n}}
+ SV.dly.d=today();SV.dly.n++;SV.dly.t=(SV.dly.t|0)+1;svSave();try{sfx.win()}catch(e){}
+ const t=$('dlg').children[cur];if(t){t.classList.remove('now');t.classList.add('ok','pop');t.insertAdjacentHTML('beforeend','<u>✓</u>')}$('dlc').textContent='Fermer';$('dlp').innerHTML='Récompense : <b>'+txt+'</b>';toast('日参 Jour '+(cur+1),txt);try{nwBadge();dfBadge()}catch(e){}if($('hofu'))try{menu.hofu&&menu.hofu()}catch(e){}}
+$('dlc').onclick=()=>{if(dlyCan())dlyClaim();else $('dly').classList.remove('on')};
+$('dly').onclick=e=>{if(e.target.id==='dly'&&!dlyCan())$('dly').classList.remove('on')};
+Object.assign(window,{dlyOpen,dlyClaim,dlyCan});
 /* ---------- mobile ---------- */
 const MOB=/[?&]mob=1/.test(location.search)||(matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0);
 const TC={mx:0,my:0,ax:0,ay:0,aim:0,fire:0,t:{},used:0};
