@@ -3750,7 +3750,7 @@ if(AC.state==='suspended')AC.resume();
  raf=requestAnimationFrame(draw)})();
 
 /* ---------- comptes (Supabase) ---------- */
-const SBU='',SBK='';
+const SBU='https://squogwmlsvftvcrddopt.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxdW9nd21sc3ZmdHZjcmRkb3B0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2MzY3MDIsImV4cCI6MjExMzIxMjcwMn0.Fa0f4DCW-sYeUEzqUxuCwmHQ8bGFJHDcwgy4iuTkF9Q';
 const ACC=Object.assign({pseudo:'',uid:'',at:'',rt:'',exp:0,sync:0},(()=>{try{return JSON.parse(localStorage.getItem('hyakki_acc')||'{}')}catch(e){return {}}})());
 function accStore(){try{localStorage.setItem('hyakki_acc',JSON.stringify({pseudo:ACC.pseudo,uid:ACC.uid,at:ACC.at,rt:ACC.rt,exp:ACC.exp,sync:ACC.sync,forcePush:ACC.forcePush||0}))}catch(e){}}
 const accOn=()=>!!(SBU&&SBK),accIn=()=>!!(ACC.uid&&ACC.rt);
