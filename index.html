@@ -567,7 +567,7 @@ body{display:grid;place-items:center}
  <div id="bless" class="scr"><h2>Bénédiction <span class="jp">加護</span></h2><p id="bltxt"></p><div id="blc"></div><div class="row"><button class="btn alt" id="blrr">Relancer</button></div></div>
  <div id="gacha" class="scr"><div id="gcur"><span><i>札</i><b id="gcO">0</b> ofuda</span><span><i>銭</i><b id="gcM">0</b> mon</span></div><h2>Tirage <span class="jp">祈願</span></h2>
   <div id="gwrap">
-   <div id="gban"><div class="gbr"></div><canvas id="gbcv" class="px" width="132" height="132"></canvas><div class="gbt"><small>Vœu de la lune · héros vedette</small><b id="gbn"></b><i id="gbe"></i></div></div>
+   <div id="gban"><div class="gbr"></div><canvas id="gbcv" class="px" width="132" height="132"></canvas><div class="gbt"><small>Vœu de la lune</small><b id="gbn"></b><i id="gbe"></i></div></div>
    <div id="ginfo"><div id="gofu"></div><div id="gpity"></div><div class="row"><button class="btn" id="g1">Tirage ×1 · 1 札</button><button class="btn" id="g10">Tirage ×10 · 10 札</button></div><p id="grates"></p><div id="gdef"></div></div>
   </div>
   <button class="btn alt back">Retour</button>
@@ -2670,18 +2670,18 @@ const hName=id=>(HEROES.find(h=>h.id===id)||{n:id}).n;
 function gInit(){if(!SV.hh){SV.hh=[...GSTART];SV.ofu=50;SV.gp5=0;SV.gp4=0;SV.gG=0;SV.frag={};svSave();setTimeout(()=>toast('Cadeau de bienvenue','+50 札 ofuda pour tes premiers tirages · plaque 祈 Tirage'),2600)}SV.frag=SV.frag||{};SV.ofu=SV.ofu|0;if(!SV.skv2){let r=0;for(const k in SV.own||{}){const n=+k.split('_').pop();r+=[0,150,150,300][n]||0}SV.own={};SV.skin={};SV.fx={};SV.fxo={};SV.frag={};SV.skv2=1;if(r){SV.mon+=r;setTimeout(()=>toast('Nouveaux skins !','Anciennes tenues remboursées : +'+r+' mon'),3600)}svSave()}SV.fx=SV.fx||{};SV.fxo=SV.fxo||{};SV.own=SV.own||{};SV.skin=SV.skin||{};if(!HOWN(G.hero))G.hero=0;defChk(1)}
 function ofu(n,why){SV.ofu=(SV.ofu|0)+n;svSave();if(why)toast('+'+n+' 札 ofuda',why)}
 function defChk(silent){if(!SV.hh)return;for(const id in GDEF)if(!SV.hh.includes(id)&&GDEF[id][2]()){SV.hh.push(id);svSave();if(!silent)toast('Nouveau héros : '+hName(id),'Défi réussi : '+GDEF[id][1])}}
-function gFeat(){const L=GPOOL(),w=weekInfo().seed;return L[w%L.length]}
-function gP5(){const n=(SV.gp5|0)+1;return n>=40?1:n>=28?.02+(n-27)*.06:.02}
-function gRoll(){const p5=gP5();SV.gp5=(SV.gp5|0)+1;
- if(Math.random()<p5){SV.gp5=0;const f=gFeat();let id,lost=0;if(SV.gG||Math.random()<.5){id=f;SV.gG=0}else{const o=GPOOL().filter(x=>x!==f);id=o[Math.random()*o.length|0];SV.gG=1;lost=1}
-  if(!SV.hh.includes(id)){SV.hh.push(id);delete SV.frag[id];return {r:5,k:'hero',id,txt:'NOUVEAU HÉROS',lost}}
-  addMon(1000);return {r:5,k:'hero',id,txt:'Déjà obtenu · +1000 mon',lost}}
- let r=Math.random();const rk=a=>a[Math.random()*a.length|0],H_=rk(HEROES).id;
- if((r-=.15)<0){const lk=GPOOL().filter(x=>!SV.hh.includes(x));if(!lk.length){addMon(50);return {r:3,k:'mon',n:50,txt:'Fragment en trop · +50 mon'}}const id=rk(lk),n=SV.frag[id]=fragOf(id)+1;if(n>=6){SV.hh.push(id);delete SV.frag[id];return {r:5,k:'hero',id,txt:'6 fragments · NOUVEAU HÉROS'}}return {r:3,k:'frag',id,txt:'Fragment '+n+'/6'}}
+function gFeat(){const L=GPOOL();if(!G.gvis||!L.includes(G.gvis))G.gvis=L[Math.random()*L.length|0];return G.gvis}
+function gP5(){const n=(SV.gp5|0)+1;return n>=50?1:n>=38?.02+(n-37)*.06:.02}
+function gRoll(){const p5=gP5();SV.gp5=(SV.gp5|0)+1;SV.gpf=(SV.gpf|0)+1;
+ if(Math.random()<p5){SV.gp5=0;const lk0=GPOOL().filter(x=>!SV.hh.includes(x)),pl=lk0.length?lk0:GPOOL(),id=pl[Math.random()*pl.length|0];
+  if(!SV.hh.includes(id)){SV.hh.push(id);delete SV.frag[id];return {r:5,k:'hero',id,txt:'NOUVEAU HÉROS'}}
+  addMon(1000);return {r:5,k:'hero',id,txt:'Déjà obtenu · +1000 mon'}}
+ let r=SV.gpf>=10?-1:Math.random();const rk=a=>a[Math.random()*a.length|0],H_=rk(HEROES).id;
+ if((r-=.15)<0){SV.gpf=0;const lk=GPOOL().filter(x=>!SV.hh.includes(x));if(!lk.length){addMon(50);return {r:3,k:'mon',n:50,txt:'Fragment en trop · +50 mon'}}const id=rk(lk),n=SV.frag[id]=fragOf(id)+1;if(n>=6){SV.hh.push(id);delete SV.frag[id];return {r:5,k:'hero',id,txt:'6 fragments · NOUVEAU HÉROS'}}return {r:3,k:'frag',id,txt:'Fragment '+n+'/6'}}
  const sk=(t,ks,ref)=>{const k=rk(ks),key=H_+'_'+k;if(SV.own[key]){addMon(ref);return {r:t,k:'skin',id:H_,s:k,txt:'Déjà obtenu · +'+ref+' mon'}}SV.own[key]=1;return {r:t,k:'skin',id:H_,s:k,txt:'Nouveau skin !'}};
  if((r-=.04)<0)return sk(3,[1,2,3],100);
  if((r-=.01)<0)return sk(4,[4,5],400);
- if((r-=.004)<0)return sk(5,[6],1500);
+ if((r-=.002)<0)return sk(5,[6],1500);
  if((r-=.06)<0){const k=1+(Math.random()*3|0),key=H_+'_'+k;if(SV.fxo[key]){addMon(150);return {r:4,k:'fx',id:H_,e:k,txt:'Déjà obtenu · +150 mon'}}SV.fxo[key]=1;return {r:4,k:'fx',id:H_,e:k,txt:'Nouvel effet !'}}
  const n=[20,25,30,40][Math.random()*4|0];addMon(n);return {r:3,k:'mon',n,txt:''}}
 function gPull(n){if(G.gres)return;if((SV.ofu|0)<n){toast('Pas assez d’ofuda 札','Gagne-en en battant des boss, en finissant des parties et avec les succès');return}SV.ofu-=n;const L=[];for(let i=0;i<n;i++)L.push(gRoll());svSave();CNT('pull',n);gShow(L);gDraw()}
@@ -2690,7 +2690,7 @@ function gSum(L){G.gres=L;const best=Math.max(...L.map(x=>x.r)),el=$('gres');el.
  const lab=x=>x.k==='hero'?'★★★★★ Héros':x.k==='frag'?'魂 Fragment':x.k==='fx'?'Effet d’attaque':x.k==='skin'?['','','','Skin basique','Skin rare','Skin ULTRA'][x.r]:'★★★';
  $('gcards').innerHTML=L.map((x,i)=>{const h=x.id&&HEROES.find(q=>q.id===x.id),nm=x.k==='skin'?skinDef(h,x.s).n:x.k==='fx'?efList(h)[x.e-1].n:'';
   const v=x.k==='mon'?`<em>銭</em><b>${x.n} mon</b>`:`<canvas width="132" height="132" data-i="${i}"></canvas><b>${h.n}</b>${nm?`<small class="nm">${nm}</small>`:''}`;
-  return `<div class="gc r${x.r} k-${x.k}${x.r===5?' hero':''}" style="--d:${(.05+i*.06).toFixed(2)}s;--hc:${h?h.c:'#ffd84a'}">${v}<i>${lab(x)}</i><small>${x.txt}</small>${x.lost?'<u>Prochain héros : vedette garantie</u>':''}</div>`}).join('');
+  return `<div class="gc r${x.r} k-${x.k}${x.r===5?' hero':''}" style="--d:${(.05+i*.06).toFixed(2)}s;--hc:${h?h.c:'#ffd84a'}">${v}<i>${lab(x)}</i><small>${x.txt}</small></div>`}).join('');
  for(const c of $('gcards').querySelectorAll('canvas')){const x=L[+c.dataset.i],h=HEROES.find(q=>q.id===x.id),g=c.getContext('2d');g.imageSmoothingEnabled=false;try{if(x.k==='skin'){const t=document.createElement('canvas');t.width=28;t.height=32;skPrev(t,h,x.s);g.drawImage(t,22,10,88,112)}else if(x.k==='fx')efPrev(c,efList(h)[x.e-1]);else g.drawImage(ultPort(h),0,0,132,132)}catch(e){}}}
 
 /* ==== tirage : animation une à une ==== */
@@ -2704,19 +2704,19 @@ function gShow(L){G.gres=L;const best=Math.max(...L.map(x=>x.r));for(const x of 
 function gaBurst(a,x,y,c,n,sp){for(let i=0;i<n;i++){const an=Math.random()*6.28,v=sp*(.3+Math.random()*.7);a.P.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,g:40,l:.5+Math.random()*.7,c:Math.random()<.3?'#ffffff':c,s:Math.random()<.4?2:1})}}
 function gaEnter(a){a.rt=0;a.op=0;a.ot=0;a.x=a.L[a.i];$('garv').className='';try{sfx.shot()}catch(e){}}
 function gaOpen(a){if(a.op)return;a.op=1;a.ot=0;const x=a.x,col=GAC[x.r];gaBurst(a,W/2,H/2-16,col,x.r===5?110:x.r===4?60:30,x.r===5?190:120);
- if(x.r===5){a.fl=.9;G.shake=.3;try{sfx.win()}catch(e){}}else try{x.r===4?sfx.sup():sfx.skill()}catch(e){}
+ if(x.r===5){a.fl=.9;a.sh=.35;try{sfx.win()}catch(e){}}else try{x.r===4?sfx.sup():sfx.skill()}catch(e){}
  const h=x.id&&HEROES.find(q=>q.id===x.id),nm=x.k==='skin'?skinDef(h,x.s).n:x.k==='fx'?efList(h)[x.e-1].n:'';
- $('garv').innerHTML=`<i style="color:${col}">${gLab(x)}</i><b>${x.k==='mon'?x.n+' mon':h.n}</b>${nm?`<small>${nm}</small>`:''}${x.txt?`<em>${x.txt}</em>`:''}${x.lost?'<u>Prochain héros : vedette garantie</u>':''}<span>${a.i+1} / ${a.n}</span>`;$('garv').className='on r'+x.r}
+ $('garv').innerHTML=`<i style="color:${col}">${gLab(x)}</i><b>${x.k==='mon'?x.n+' mon':h.n}</b>${nm?`<small>${nm}</small>`:''}${x.txt?`<em>${x.txt}</em>`:''}<span>${a.i+1} / ${a.n}</span>`;$('garv').className='on r'+x.r}
 function gaNext(){const a=G.ga;if(!a)return;if(a.ph==='intro'){a.ph='rev';a.i=0;gaEnter(a);return}if(a.ph!=='rev')return;if(!a.op){gaOpen(a);return}if(a.ot<.3){a.ot=.3;return}a.i++;if(a.i>=a.n)gaSum();else gaEnter(a)}
 function gaSum(){const a=G.ga;if(!a||a.ph==='sum')return;a.ph='sum';$('garv').className='';$('gacv').getContext('2d').clearRect(0,0,W,H);gSum(a.L)}
 function gaDraw(dt){const a=G.ga;if(!a||a.ph==='sum'||!G.gres)return;dt=Math.min(dt,.05);a.t+=dt;const g=$('gacv').getContext('2d'),t=a.t;g.imageSmoothingEnabled=false;g.clearRect(0,0,W,H);
  const R2=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},O=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,6.28);g.fill()};
- g.globalAlpha=Math.min(1,t*3)*.9;R2(0,0,W,H,'#05030c');g.globalAlpha=1;
+ g.globalAlpha=Math.min(1,t*3)*.9;R2(0,0,W,H,'#05030c');g.globalAlpha=1;const shk=a.sh>0;if(shk){g.save();g.translate(Math.round((Math.random()-.5)*a.sh*18),Math.round((Math.random()-.5)*a.sh*18));a.sh-=dt}
  for(let i=0;i<60;i++){g.globalAlpha=.2+.5*Math.abs(Math.sin(t*2+i*1.3));R2((i*97.3)%W,(i*57.1)%H,1,1,i%6?'#ffffff':'#ffe9a0')}g.globalAlpha=1;
  if(a.ph==='intro')gaIntro(g,a,t,R2,O);else gaRev(g,a,dt,R2,O);
  for(const p of a.P){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g||0)*dt;p.vx*=.98;p.l-=dt}a.P=a.P.filter(p=>p.l>0);for(const p of a.P){g.globalAlpha=Math.min(1,p.l*2);R2(p.x,p.y,p.s,p.s,p.c)}g.globalAlpha=1;
  if(a.ring){a.ring.t+=dt;const k=a.ring.t/.5;if(k<1){g.globalAlpha=1-k;g.strokeStyle=a.ring.c;g.lineWidth=3*(1-k)+1;g.beginPath();g.arc(W/2,H/2-16,10+k*170,0,6.28);g.stroke();g.globalAlpha=1}else a.ring=null}
- if(a.fl>0){g.globalAlpha=Math.min(1,a.fl);R2(0,0,W,H,'#ffffff');g.globalAlpha=1;a.fl-=dt*2.4}}
+ if(shk)g.restore();if(a.fl>0){g.globalAlpha=Math.min(1,a.fl);R2(0,0,W,H,'#ffffff');g.globalAlpha=1;a.fl-=dt*2.4}}
 function gaTal(g,x,y,an,burn,R2){g.save();g.translate(Math.round(x),Math.round(y));g.rotate(Math.sin(an*3)*.25);g.globalAlpha=1-burn*.9;
  g.fillStyle='#f4ecd8';g.fillRect(-5,-8,10,16);g.fillStyle='#d8343a';g.fillRect(-5,-8,10,2);g.fillRect(-5,6,10,2);g.fillRect(-1,-5,2,10);g.fillRect(-3,-3,6,1);g.fillRect(-3,1,6,1);
  if(burn>0){g.fillStyle='#ff8a2a';g.fillRect(-5,8-16*burn,10,2);g.fillStyle='#2a1010';g.fillRect(-5,8-16*burn+2,10,16*burn-2)}g.restore();g.globalAlpha=1}
@@ -2725,11 +2725,19 @@ const GATZ={hero:['英','Une présence légendaire approche…'],ultra:['神','U
 function gaSil(g,h,x,y,sc,al,col,rim){if(!h)return;const sp=(h.sprA?h.sprA[0]:h.spr)[0][0];g.save();g.globalAlpha=al;g.filter=rim?'brightness(0) drop-shadow(0 0 1px #fff6c0) drop-shadow(0 0 3px #ffd84a)':'brightness(0) drop-shadow(0 0 1px '+col+') drop-shadow(0 0 3px '+col+')';g.drawImage(sp,Math.round(x-7*sc),Math.round(y-16*sc),14*sc,16*sc);g.filter='none';g.globalAlpha=Math.min(1,al*1.4);g.fillStyle=col;g.fillRect(Math.round(x-2*sc),Math.round(y-10.5*sc),sc,Math.max(1,sc*.6));g.fillRect(Math.round(x+1*sc),Math.round(y-10.5*sc),sc,Math.max(1,sc*.6));g.restore()}
 function gaTorii(g,R2,cx,oy,glow,pc){const c=glow>0?mixc('#8a1424',pc,glow*.6):'#8a1424',d='#4a0a12';R2(cx-66,40+oy,8,H-60,c);R2(cx+58,40+oy,8,H-60,c);R2(cx-66,40+oy,2,H-60,d);R2(cx+58,40+oy,2,H-60,d);R2(cx-86,32+oy,172,6,c);R2(cx-92,28+oy,184,4,'#1a0406');R2(cx-96,26+oy,8,3,'#1a0406');R2(cx+88,26+oy,8,3,'#1a0406');R2(cx-74,52+oy,148,5,c);R2(cx-6,38+oy,12,14,c);
  R2(cx-70,H-24+oy,16,4,'#2a1a1a');R2(cx+54,H-24+oy,16,4,'#2a1a1a')}
-function gaIntro(g,a,t,R2,O){const cx=W/2,cy=H/2-8,b=a.best,pc=GAC[b],T=a.T||(a.T=gaTop(a.L)),th=T.x&&T.x.id&&HEROES.find(q=>q.id===T.x.id),E=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
+function gaIntro(g,a,t,R2,O){const cx=W/2,cy=H/2-8,b=a.best,cr=b>=4&&t>2.9?(b===5&&t>3.35?5:4):3,pc=GAC[cr],T=a.T||(a.T=gaTop(a.L)),th=T.x&&T.x.id&&HEROES.find(q=>q.id===T.x.id),E=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
  g.globalAlpha=.035;for(let i=0;i<7;i++)for(let q=0;q<4;q++){g.beginPath();g.ellipse(((i*80+t*18)%(W+140))-70+q*14,186+(i%3)*8,40-q*6,7,0,0,6.28);g.fillStyle='#c8c0e0';g.fill()}g.globalAlpha=1;
  const oy=(1-E(t/.9))*150,glow=Math.min(1,Math.max(0,(t-1.1)/.8));
+ const my=36+(1-E(t/1.4))*70,mc=cr>3?mixc('#fff4d8',pc,.55):'#fff4d8';g.globalAlpha=.12;O(70,my,34,mc);g.globalAlpha=.25;O(70,my,26,mc);g.globalAlpha=1;O(70,my,21,mc);g.globalAlpha=.18;O(64,my-5,5,'#8a7a6a');O(77,my+6,3,'#8a7a6a');O(74,my-9,2,'#8a7a6a');g.globalAlpha=1;
+ for(let i=0;i<4;i++){const cl=((i*120+t*9)%(W+120))-60;g.globalAlpha=.5;R2(cl,my-4+i%2*10,46,3,'#1a1428');R2(cl+8,my-7+i%2*10,26,3,'#1a1428');g.globalAlpha=1}
+ if(!a.pr){const L=HEROES.slice().sort(()=>Math.random()-.5);a.pr=L.slice(0,7)}
+ const z=t>3.4&&t<4.3?1+E((t-3.4)/.85)*.35:1;g.save();g.translate(cx,cy+10);g.scale(z,z);g.translate(-cx,-cy-10);
  if(t>1.3){const R=E((t-1.3)/.7)*(T.k==='hero'?58:50)*(t>3.6?Math.max(0,1-(t-3.6)/.35):1);if(R>1){g.globalAlpha=.25;O(cx,cy+10,R+10,pc);g.globalAlpha=1;O(cx,cy+10,R,mixc('#05030c',pc,.22));g.globalAlpha=.25;O(cx,cy+10,R*.6,mixc('#05030c',pc,.45));g.globalAlpha=1;for(let i=0;i<80;i++){const an=i*.31+t*(b===5?6:4),rr=(i/80)*R;g.globalAlpha=.4+.6*(i/80);R2(cx+Math.cos(an)*rr,cy+10+Math.sin(an)*rr*.85,i%5?1:2,i%5?1:2,i%3?pc:'#ffffff')}g.globalAlpha=1;if(Math.random()<.5)a.P.push({x:cx+(Math.random()-.5)*R*2,y:cy+10+(Math.random()-.5)*R*1.6,vx:0,vy:-25,l:.5,c:pc,s:1})}}
  gaTorii(g,R2,cx,oy,glow,pc);
+ a.pr.forEach((h,i)=>{const x=((t*26+i*52)%(W+70))-35,y=H-4-Math.abs(Math.sin(t*7+i))*1.5;gaSil(g,h,x,y,1.4,.92,i%2?'#ff8a2a':'#9ad8ff',0);if(i%2===0){g.globalAlpha=.25+.1*Math.sin(t*9+i);O(x+9,y-14,5,'#ffb04a');g.globalAlpha=1;R2(x+8,y-16,3,4,'#ffcf6a');R2(x+9,y-19,1,3,'#3a2a1a')}});
+ if(b>=4&&t>2.9&&!a.u4){a.u4=1;gaBurst(a,cx,cy+10,GAC[4],50,150);a.fl=.45;a.sh=.3;a.ck={t:0,c:GAC[4]};try{sfx.sup()}catch(e){}$('garv').innerHTML=$('garv').innerHTML.replace(/color:[^;"]+/,'color:'+GAC[4])}
+ if(b===5&&t>3.35&&!a.u5){a.u5=1;gaBurst(a,cx,cy+10,GAC[5],80,180);a.fl=.6;a.sh=.45;a.ck={t:0,c:GAC[5]};try{sfx.sup()}catch(e){}$('garv').innerHTML=$('garv').innerHTML.replace(/color:[^;"]+/,'color:'+GAC[5])}
+ if(a.ck){a.ck.t+=1/60;const k=a.ck.t/.35;if(k<1){g.strokeStyle=a.ck.c;g.globalAlpha=1-k;g.lineWidth=2;for(let j=0;j<9;j++){let an=j*.698+.3,rr=8;g.beginPath();g.moveTo(cx+Math.cos(an)*rr,cy+10+Math.sin(an)*rr);for(let s3=0;s3<5;s3++){an+=(hh('ck'+j,s3)%100-50)/250;rr+=14*Math.min(1,k*3);g.lineTo(cx+Math.cos(an)*rr,cy+10+Math.sin(an)*rr*.85)}g.stroke()}g.globalAlpha=1}else a.ck=null}
  const tal=[[-62,70],[-62,95],[-62,120],[-62,145],[62,70],[62,95],[62,120],[62,145]];tal.forEach(([dx,yy],i)=>{const ti=.35+i*.06,k=E((t-ti)/.35);if(k<=0)return;const sx=dx<0?-30:W+30,x=sx+(cx+dx-sx)*k,y=(yy+oy)*k+(1-k)*(40+i*20),burn=Math.min(1,Math.max(0,(t-(1.0+i*.09))/.35));if(burn<1){gaTal(g,x,y,k<1?t*6+i:0,burn,R2);if(burn>0&&Math.random()<.6)a.P.push({x,y:y+6-burn*14,vx:(Math.random()-.5)*16,vy:-25-Math.random()*25,l:.5,c:Math.random()<.5?'#ff8a2a':'#ffe066',s:1})}else if(burn>=1&&!a['b'+i]){a['b'+i]=1;gaBurst(a,x,y,pc,6,50);try{if(i%2)sfx.shot()}catch(e){}}});
  if(t>2.0&&t<3.9){const k=E((t-2.0)/.6),out=t>3.5?Math.max(0,1-(t-3.5)/.4):1;
   if(T.k==='hero'||T.k==='ultra'){const sc=3+k*2.4;gaSil(g,th,cx,cy+44,sc,.95*k*out,pc,T.k==='ultra');if(T.k==='hero'&&Math.random()<.04){a.fl=Math.max(a.fl,.25);a.bolt={t:0,x:cx+(Math.random()-.5)*160}}}
@@ -2742,7 +2750,8 @@ function gaIntro(g,a,t,R2,O){const cx=W/2,cy=H/2-8,b=a.best,pc=GAC[b],T=a.T||(a.
  if(a.bolt){a.bolt.t+=1/60;if(a.bolt.t<.15){g.strokeStyle='#fff6c0';g.lineWidth=2;g.beginPath();let bx=a.bolt.x,by=0;g.moveTo(bx,by);while(by<cy){bx+=(Math.random()-.5)*20;by+=14;g.lineTo(bx,by)}g.stroke()}else a.bolt=null}
  if(t>3.6&&t<4.4){const k=(t-3.6)/.8;g.globalAlpha=.8*(1-k);R2(cx-3,0,6,cy+10,'#ffffff');R2(cx-6,0,12,cy+10,pc+'88');g.globalAlpha=1;if(!a.beam){a.beam=1;try{sfx.boom()}catch(e){}$('garv').className=''}
   const ns=Math.max(1,Math.min(5,a.L.filter(q=>q.r>=4).length));for(let s2=0;s2<ns;s2++){const q=Math.min(1,Math.max(0,(t-3.75-s2*.08)/.45)),sx=-20+s2*(W+40)/Math.max(1,ns-1)*(ns>1?1:0)+(ns>1?0:-10),x=sx+(cx-sx+(s2-2)*14)*q,y=-20+(cy+30)*q;if(q>0&&q<1){for(let i=0;i<16;i++){g.globalAlpha=(1-i/16)*.8;R2(x-i*5*(cx-sx)/(cy+50),y-i*5,3,3,s2===ns-1?pc:'#c8e0ff')}g.globalAlpha=1;O(x,y,3,'#ffffff')}}}
- if(t>4.25&&!a.hit){a.hit=1;gaBurst(a,cx,cy+10,pc,b===5?140:80,200);a.fl=1;a.ring={t:0,c:pc};G.shake=b===5?.5:.3;try{sfx.boom();if(b===5)setTimeout(()=>{try{sfx.win()}catch(e){}},120)}catch(e){}}
+ g.restore();
+ if(t>4.25&&!a.hit){a.hit=1;gaBurst(a,cx,cy+10,pc,b===5?140:80,200);a.fl=1;a.ring={t:0,c:pc};a.sh=b===5?.6:.35;try{sfx.boom();if(b===5)setTimeout(()=>{try{sfx.win()}catch(e){}},120)}catch(e){}}
  if(t>4.75){a.ph='rev';a.i=0;gaEnter(a)}}
 function gaBack(g,a,x,cx,y,w,ch,sx,R2){const h=x.id&&HEROES.find(q=>q.id===x.id),x0=cx-w/2,y0=y-ch/2;
  if(x.k==='skin'){const d=skinDef(h,x.s),cs=[d.pal.O,d.pal.A||'#ffd84a',d.pal.H];g.save();g.beginPath();g.rect(x0+5,y0+5,w-10,ch-10);g.clip();for(let i=-ch;i<w+ch;i+=8){g.globalAlpha=.45;g.fillStyle=cs[(i/8&3)%3]||'#d8343a';g.beginPath();g.moveTo(x0+i,y0);g.lineTo(x0+i+4,y0);g.lineTo(x0+i+4-ch,y0+ch);g.lineTo(x0+i-ch,y0+ch);g.fill()}g.restore();g.globalAlpha=1}
@@ -2770,12 +2779,12 @@ function gaRev(g,a,dt,R2,O){const x=a.x,col=GAC[x.r],cx=W/2,cy=H/2-16,big=x.r===
   if(big&&a.ot>.3)for(let i=0;i<3;i++){const q=a.t*1.2+i/3,f=q-Math.floor(q),r=Math.round(Math.sin(f*Math.PI)*4),hx=hh('g'+a.i,Math.floor(q)*5+i);if(r>0)glint(g,x0+6+hx%(w-12),y0+6+(hx>>6)%(ch-12),r,'#fff6c0')}}}
 function gClose(){if(!G.gres)return;G.gres=null;G.ga=null;$('gres').className='';gDraw()}
 function gDraw(){const f=gFeat(),h=HEROES.find(x=>x.id===f),c=$('gbcv'),g=c.getContext('2d');g.clearRect(0,0,132,132);g.imageSmoothingEnabled=false;try{g.drawImage(ultPort(h),0,0,132,132)}catch(e){}$('gban').style.setProperty('--hc',h.c);
- $('gbn').textContent=h.n;$('gbe').textContent=(EK[h.el]||'')+' '+h.el+(SV.hh.includes(f)?' · obtenu (fragments '+fragOf(f)+'/6)':' · pas encore obtenu');
+ $('gbn').textContent=h.n;$('gbe').textContent=(EK[h.el]||'')+' '+h.el+(SV.hh.includes(f)?' · obtenu':' · fragments '+fragOf(f)+'/6');
  $('gofu').innerHTML=`<b>${SV.ofu|0}</b> 札 ofuda`;$('gcO').textContent=SV.ofu|0;$('gcM').textContent=SV.mon|0;
- $('gpity').innerHTML=`Héros garanti dans <b>${40-(SV.gp5|0)}</b> tirage(s)${SV.gG?' · <b style="color:#ffd84a">prochain héros = vedette garantie</b>':''}`;
- $('grates').innerHTML=`<b>Taux par tirage</b> · Héros direct <b>2 %</b> (chances accrues dès le 28<sup>e</sup> tirage, garanti au 40<sup>e</sup> ; 50 % que ce soit la vedette, sinon le suivant l’est à coup sûr) · Fragment d’un héros verrouillé <b>15 %</b> (6 fragments = héros débloqué) · Skin basique <b>4 %</b> · Skin rare <b>1 %</b> · Skin ULTRA <b>0,4 %</b> · Effet d’attaque <b>6 %</b> · sinon 20 à 40 mon.<br>Doublon remboursé en mon : héros 1000, Ultra 1500, rare 400, basique 100, effet 150, fragment 50.`;
+ $('gpity').innerHTML=`Héros garanti dans <b>${50-(SV.gp5|0)}</b> tirage(s) · fragment garanti dans <b>${Math.max(1,10-(SV.gpf|0))}</b>`;
+ $('grates').innerHTML=`<b>Taux par tirage</b> · Héros direct <b>2 %</b> (un héros verrouillé au hasard ; chances accrues dès le 38<sup>e</sup> tirage, garanti au 50<sup>e</sup>) · Fragment d’un héros verrouillé <b>15 %</b>, garanti tous les 10 tirages (6 fragments = héros débloqué) · Skin basique <b>4 %</b> · Skin rare <b>1 %</b> · Skin ULTRA <b>0,2 %</b> · Effet d’attaque <b>6 %</b> · sinon 20 à 40 mon.<br>Doublon remboursé en mon : héros 1000, Ultra 1500, rare 400, basique 100, effet 150, fragment 50.`;
  $('gdef').innerHTML='<b>Héros à défi</b>'+Object.entries(GDEF).map(([id,d])=>`<span class="${SV.hh.includes(id)?'ok':''}">${d[0]} ${hName(id)} · ${d[1]} ${SV.hh.includes(id)?'✔':''}</span>`).join('')}
-function openGacha(){G.scr='gacha';show('gacha');gDraw()}
+function openGacha(){G.gvis=null;G.scr='gacha';show('gacha');gDraw()}
 $('g1').onclick=()=>gPull(1);$('g10').onclick=()=>gPull(10);$('gres').onclick=e=>{if(e.target.id==='gskip'){gaSum();return}if(G.ga&&G.ga.ph!=='sum'){gaNext();return}gClose()};
 
 /* ==== menu : accueil, écran héros, navigation ==== */
