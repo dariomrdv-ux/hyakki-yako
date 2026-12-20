@@ -4591,7 +4591,7 @@ function owO(o){const[x,y]=owP(o.x,o.y);o.px=x;o.py=y;OWO.push(o);return o}
 function owDefs(){OWO.length=0;
  owO({id:'gardien',x:43,y:12,spk:'gardien',sol:1,talk:tGardien});
  owO({id:'oboro',x:40,y:23,spk:'oboro',hero:3,sol:1,cond:()=>owS().st<=1,talk:tOboro});
- owO({id:'off',x:40,y:31,spk:'off',sol:1,cond:()=>owS().st<=2,talk:()=>owCensus()});
+ owO({id:'off',x:40,y:31,spk:'off',sol:1,cond:()=>owS().st<=2,talk:()=>owCensus(1)});
  owO({id:'sold1',x:38,y:31,spk:'soldat',sol:1,cond:()=>owS().st<=2});
  owO({id:'sold2',x:42,y:31,spk:'soldat',sol:1,cond:()=>owS().st<=2});
  owO({id:'hagane',x:47,y:34,spk:'hagane',hero:6,sol:1,cond:()=>!(owS().st>=8&&owS().st<10),talk:tHagane});
@@ -4674,7 +4674,7 @@ function tGardien(){const s=owS(),st=s.st;
  if(st>=10)return owSay([['gardien','Hiyori… éveillée. J’ai prié soixante ans devant cette statue sans y croire vraiment.'],['gardien','Partez. Le sanctuaire tiendra.']]);
  owSay([['gardien','…']])}
 function tOboro(){owSay([['oboro','Des anguilles. Pour l’autel.'],['asahi','Tu viens d’où ? Je ne t’ai jamais vu.'],['oboro','Du marais. Il fait toujours un peu nuit, là-bas.'],['nar','Le gardien descend les marches en soufflant.'],['gardien','Toi, le garçon aux anguilles. Je te paie la journée si tu aides Asahi. Il y a trop à faire avant ce soir.'],['oboro','… D’accord.'],['gardien','Bien. Le recensement impérial est arrivé ce matin : allez vous faire enregistrer sur la place.'],['gardien','Et le battant de la grande cloche est fêlé. Il faudra passer à la forge.'],()=>{owS().duo=1;owStep(2);banner('Oboro rejoint Asahi','Shift : changer de héros · ils font toutes les quêtes ensemble',2.4)}])}
-function owCensus(){if(owS().st!==2||OW.wave||OW.cen)return;OW.cen=1;owSay([['off','Halte. Recensement de l’Empereur. Nom, village.'],['asahi','Asahi, du sanctuaire.'],['off','Et toi ?'],['oboro','…'],['off','Ton nom, gamin. C’est un ordre impérial.'],['oboro','Mon nom n’appartient qu’à moi.'],['off','Insolent. Gardes, saisissez-le.'],['asahi','Attendez ! Il travaille pour le sanctuaire aujourd’hui. Notez : Oboro, du marais. Je réponds de lui.'],['off','… Ça ira pour cette fois. L’Empereur voit tout. Souviens-t’en.'],['villageois','Là ! Dans la brume ! Des ombres !'],['off','Des Kegare en plein jour ?! Repli !'],()=>{banner('Kegare 穢れ','Créatures sans visage, nées de la peur des hommes',2.4);owHelp();owWave([['kirikage',36,33],['kirikage',44,33],['kirikage',40,29],['asamoya',37,36],['kirikage',43,37]],()=>owSay([()=>{OW.cen=0},['villageois','Partis… Merci. D’habitude, ils ne sortent qu’à la nuit tombée.'],['asahi','La brume est plus épaisse chaque année.'],['oboro','Et les soldats ont fui les premiers.'],()=>owStep(3)]))}])}
+function owCensus(talk){const st=owS().st;if(OW.wave)return;if(st<2){if(talk)owSay([['off','Recensement de l’Empereur. Tout le village passera ici avant ce soir.'],['off','Va donc faire tes corvées, petite. Je ne bouge pas.']]);return}if(st>2)return;if(OW.cen&&(OW.dlg||OW.wave))return;OW.cen=1;owSay([['off','Halte. Recensement de l’Empereur. Nom, village.'],['asahi','Asahi, du sanctuaire.'],['off','Et toi ?'],['oboro','…'],['off','Ton nom, gamin. C’est un ordre impérial.'],['oboro','Mon nom n’appartient qu’à moi.'],['off','Insolent. Gardes, saisissez-le.'],['asahi','Attendez ! Il travaille pour le sanctuaire aujourd’hui. Notez : Oboro, du marais. Je réponds de lui.'],['off','… Ça ira pour cette fois. L’Empereur voit tout. Souviens-t’en.'],['villageois','Là ! Dans la brume ! Des ombres !'],['off','Des Kegare en plein jour ?! Repli !'],()=>{banner('Kegare 穢れ','Créatures sans visage, nées de la peur des hommes',2.4);owHelp();owWave([['kirikage',36,33],['kirikage',44,33],['kirikage',40,29],['asamoya',37,36],['kirikage',43,37]],()=>owSay([()=>{OW.cen=0},['villageois','Partis… Merci. D’habitude, ils ne sortent qu’à la nuit tombée.'],['asahi','La brume est plus épaisse chaque année.'],['oboro','Et les soldats ont fui les premiers.'],()=>owStep(3)]))}])}
 function owHelp(){const m=MOB;owSay([['nar',m?'Joystick gauche : se déplacer · joystick droit : viser et tirer.':'ZQSD / flèches : se déplacer · clic gauche maintenu : tirer vers la souris.'],['nar',m?'避 : esquive · ⇄ : changer de héros · 話 : parler.':'Espace : esquive · Shift : changer de héros · E : parler · Tab : carte · J : journal.']])}
 function tHagane(){const s=owS(),st=s.st;
  if(st===3)return owSay([['hagane','Asahi ! Tu viens pour le battant ? Le vieux est au port, c’est moi qui tiens la forge aujourd’hui.'],['asahi','Il est fêlé. La cloche doit sonner ce soir.'],['hagane','Fais voir…'],['nar','Hagane pose la main sur le bronze. Le métal chante. La fêlure se referme. Sans feu.'],['oboro','Le four est éteint.'],['hagane','… Ouais. Ça m’arrive, des fois. Le dis pas au vieux, il croirait que je sèche le travail.'],['asahi','Ton secret est gardé.'],['hagane','Et si tu veux apprendre à parer un coup, reviens me voir. Je te lance des lames, tu les renvoies.'],()=>{owItem('battant',1,'Battant de cloche réparé');owStep(4);s.q.defi=s.q.defi||1;svSave()}]);
@@ -5515,7 +5515,7 @@ function owCompUpd(dt){const s=owS(),p=OW.p;if(!s.duo||!p){OW.comp=null;return}c
  const dx=tx-c.x,dy=ty-c.y,dd=Math.hypot(dx,dy);if(dd>.5){const v=Math.min(dd,Math.max(60,dd*8)*dt);c.x+=dx/dd*v;c.y+=dy/dd*v;c.moving=true;c.walk+=dt;if(Math.abs(dx)>.3)c.face=dx<0?1:0}else c.moving=false}
 function owDrawComp(){const c=OW.comp,h=HEROES[c.h],s=owS();if(!h)return;const ko=s.hp&&s.hp[c.h]<=0;ell(c.x,c.y,6,2,'#00000055');const f=c.moving&&Math.floor(c.walk*8)%2,bob=f?1:0;
  if(ko)X.globalAlpha=.45;const im=(h.hd&&h.hd[c.face]&&h.hd[c.face][f?1:0])||(h.spr&&h.spr[c.face][f?1:0]);if(im)X.drawImage(im,Math.round(c.x-7),Math.round(c.y-16-bob),14,16);try{owAcc(h.id,c.x,c.y-bob,c.face,OW.t)}catch(e){}X.globalAlpha=1}
-{const _u=owUpd;owUpd=function(dt){_u(dt);try{owCompUpd(dt)}catch(e){console.error(e)}}}
+
 
 /* ---- qualité graphique : monde ouvert ---- */
 {const _g=owGfxGround;owGfxGround=function(a,b,c){if(GQ()>=1)_g(a,b,c)}}
@@ -5598,7 +5598,7 @@ function owDraw2(){const p=OW.p,s=owS();X.setTransform(2,0,0,2,0,0);X.imageSmoot
  const L=[];for(const o of OWO){if(o.cond&&!o.cond())continue;if(o.k==='tp'||o.k==='none')continue;L.push({y:o.py,f:()=>owDrawObj(o)})}
  for(const e of OW.e)L.push({y:e.y+e.r,f:()=>owDrawKg(e)});
  for(const q of OWPR)if(Math.abs(q.px-cx-W/2)<W*.8&&Math.abs(q.py-cy-H/2)<H*.8)L.push({y:q.py,f:()=>owDrawProp(q)});
- L.push({y:p.y,f:()=>owDrawP()});if(s.duo&&OW.comp&&!OW.cin)L.push({y:OW.comp.y-.1,f:()=>owDrawComp()});
+ L.push({y:p.y,f:()=>owDrawP()});
  L.sort((a,b)=>a.y-b.y);for(const q of L)q.f();
  owAmb(cx,cy);try{owGfxTop(cx,cy,t)}catch(e){console.error(e)}
  for(const k of OW.pk){const bob=Math.sin(k.t*5)*2;if(k.k==='heal'){rc(k.x-2,k.y-6+bob,5,5,'#1a3a1a');rc(k.x-1,k.y-5+bob,3,3,'#7aff8a')}else{rc(k.x-2,k.y-6+bob,4,4,'#ffe08a');rc(k.x-1,k.y-7+bob,2,6,'#fff8d0')}}
