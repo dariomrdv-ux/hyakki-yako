@@ -4222,6 +4222,650 @@ function tcTick(){if(!MOB)return;const f=G.scr==='fight';document.body.classList
  if(!tch.dataset.h||tch.dataset.h!==h.id){tch.dataset.h=h.id;$('tbE').querySelector('small').textContent=(h.e&&h.e.n||'');$('tbR').querySelector('small').textContent=(h.r&&h.r.n||'')}
  const cE=P1.cd&&h.e?Math.max(0,P1.cd.e/(h.e.cd||1)):0,cR=P1.cd&&h.r?Math.max(0,P1.cd.r/(h.r.cd||1)):0;
  bt('tbE',Math.min(1,cE),0,0);bt('tbR',Math.min(1,cR),0,0);bt('tbS',1-Math.min(1,(P1.sup||0)/100),P1.sup<100,P1.sup>=100);bt('tbU',0,P1.ultUsed||G.mode==='rev',!P1.ultUsed&&G.mode!=='rev');bt('tbP',Math.min(1,Math.max(0,(P1.parryCd||0)/1.1)),0,0)}
+
+/* ---------- monde ouvert : Asagiri · chapitre 1 ---------- */
+const OWT=16,OWW=104,OWH=60,OWSOL=new Set(['W','w','H','T','J','R','V']);
+const OW={m:null,img:null,p:null,e:[],sh:[],eb:[],fx:[],nums:[],pk:[],dlg:null,cine:null,pan:null,t:0,zt:{},wave:null,bell:null,defi:null,hint:{},near:null,last:0,svT:0,seenT:0};
+const owS=()=>SV.ow;
+const owP=(tx,ty)=>[tx*OWT+8,ty*OWT+12];
+function owNew(){return {st:0,f:{},q:{},it:{},pg:[],tp:{},seen:{},x:40*OWT+8,y:15*OWT+12,h:0,hp:{0:HEROES[0].hp,3:HEROES[3].hp},vis:'',lt:'sanct',duo:0}}
+
+/* --- génération de la carte --- */
+const OW_HOUSES=[{x:24,y:29,w:6,h:4,roof:'#6a4a8a',n:'Maison de la grand-mère'},{x:44,y:29,w:6,h:4,roof:'#3e3e4e',forge:1,n:'Forge'},{x:31,y:38,w:6,h:4,roof:'#8a2a2a',n:'Bureau du recensement'},{x:52,y:29,w:5,h:4,roof:'#5a6a3a'},{x:58,y:38,w:5,h:4,roof:'#7a4a2a'},{x:46,y:39,w:5,h:4,roof:'#3a5a7a'},{x:20,y:39,w:4,h:3,roof:'#7a5a3a'},{x:33,y:29,w:4,h:3,roof:'#8a5a3a'}];
+function owGen(){const m=[];for(let y=0;y<OWH;y++)m.push(Array(OWW).fill('G'));
+ const set=(x0,y0,w,h,c)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)if(m[y]&&m[y][x]!=null)m[y][x]=c};
+ const R=rng(7713);
+ set(80,0,24,60,'V');
+ set(0,0,80,2,'T');set(0,0,2,50,'T');set(78,0,2,50,'T');
+ set(2,48,76,2,'S');set(0,50,80,10,'W');
+ // forêt est, colline ouest, est du sanctuaire
+ for(const [x0,y0,w,h,p] of [[66,10,12,38,.42],[18,2,10,20,.4],[52,10,10,14,.32],[2,14,14,8,.12],[60,40,6,8,.2]])for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)if(R()<p)m[y][x]='T';
+ // bambous de la lisière
+ set(52,2,26,8,'J');
+ // falaise et cascade
+ set(2,2,14,8,'R');set(5,10,9,4,'w');set(13,12,5,2,'w');set(16,14,2,34,'w');
+ // rizières
+ set(3,22,13,26,'Z');set(3,29,13,1,'P');set(3,42,13,1,'P');set(9,14,2,34,'P');
+ // plateau du sanctuaire
+ set(27,3,26,1,'T');set(27,3,1,18,'T');set(52,3,1,18,'T');
+ set(28,4,24,15,'F');set(28,19,24,2,'R');set(38,19,4,6,'X');
+ set(35,5,10,4,'H');
+ // rues
+ set(2,35,76,2,'P');set(39,25,2,23,'P');set(36,32,9,3,'P');set(64,0,2,36,'P');set(65,24,8,2,'P');set(10,14,2,1,'P');
+ set(16,35,2,2,'D');
+ // port
+ set(26,46,16,2,'B');set(44,48,3,8,'B');set(42,55,7,3,'B');
+ // maisons
+ for(const h of OW_HOUSES)set(h.x,h.y,h.w,h.h,'H');
+ // grotte (intérieur)
+ set(88,4,10,9,'C');set(92,13,2,1,'C');
+ // passage vers la grotte
+ set(14,10,2,5,'G');set(10,14,6,1,'P');set(59,13,3,3,'G');set(60,42,5,5,'G');
+ return m}
+const owTile=(x,y)=>{const tx=Math.floor(x/OWT),ty=Math.floor(y/OWT);if(tx<0||ty<0||tx>=OWW||ty>=OWH)return 'V';return OW.m[ty][tx]};
+const owSolid=(x,y)=>OWSOL.has(owTile(x,y));
+
+/* --- rendu statique de la carte --- */
+function owRender(){const c=document.createElement('canvas');c.width=OWW*OWT;c.height=OWH*OWT;const g=c.getContext('2d');let s=99;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const f=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ const circ=(cx,cy,rr,col)=>{g.fillStyle=col;for(let y=-rr;y<=rr;y++){const w=Math.round(Math.sqrt(rr*rr-y*y));g.fillRect(cx-w,cy+y,w*2+1,1)}};
+ const T=OWT;
+ for(let ty=0;ty<OWH;ty++)for(let tx=0;tx<OWW;tx++){const t=OW.m[ty][tx],x=tx*T,y=ty*T;
+  const base={G:'#5f8f4c',P:'#b9a074',S:'#dcc890',W:'#2a5a8a',w:'#3a7cae',B:'#8a6a42',D:'#8a5a3a',H:'#5f8f4c',T:'#4f7f40',J:'#5f8f4c',R:'#6e6458',F:'#a9a59b',X:'#9a8a78',Z:'#5a9a82',C:'#3a3444',V:'#07060c'}[t]||'#f0f';
+  f(x,y,T,T,base);
+  if(t==='G'||t==='T'||t==='J'||t==='H'){for(let k=0;k<5;k++){f(x+(r()*15|0),y+(r()*15|0),1,2,r()<.5?'#6fa35a':'#4f7d3e')}if(r()<.08){f(x+(r()*12|0)+2,y+(r()*12|0)+2,2,2,r()<.5?'#f4e8f0':'#ffd84a')}}
+  if(t==='P'){for(let k=0;k<3;k++)f(x+(r()*14|0),y+(r()*14|0),2,1,'#a08a60');if(OW.m[ty-1]&&OW.m[ty-1][tx]!=='P'&&OW.m[ty-1][tx]!=='X')f(x,y,T,1,'#00000022')}
+  if(t==='S'){for(let k=0;k<3;k++)f(x+(r()*15|0),y+(r()*15|0),1,1,'#c8b070')}
+  if(t==='W'){f(x,y+((tx+ty)%4)*3+2,6,1,'#3a6a9a');if(ty===50)f(x,y,T,2,'#e8f4ff')}
+  if(t==='w'){f(x+2,y+((tx*3+ty)%5)*3,5,1,'#5a9acb')}
+  if(t==='B'||t==='D'){for(let k=0;k<4;k++)f(x,y+k*4+3,T,1,'#5a4228');if(t==='D'){f(x,y,T,2,'#b8343a');f(x,y+14,T,2,'#b8343a')}}
+  if(t==='Z'){f(x,y,T,1,'#4a8a70');for(let k=0;k<3;k++)for(let j=0;j<3;j++){f(x+2+j*5,y+3+k*5,1,3,'#8fd06a');f(x+3+j*5,y+2+k*5,1,2,'#a8e07a')}}
+  if(t==='F'){f(x,y,T,1,'#8f8b82');f(x,y,1,T,'#8f8b82');if(r()<.2)f(x+(r()*12|0),y+(r()*12|0),3,1,'#bab6ab')}
+  if(t==='X'){for(let k=0;k<4;k++){f(x,y+k*4,T,1,'#c8b8a4');f(x,y+k*4+3,T,1,'#6a5a4a')}}
+  if(t==='R'){f(x,y+5,T,1,'#5a5248');f(x,y+11,T,1,'#5a5248');f(x+(tx%3)*5,y,1,5,'#5a5248');if(r()<.3)f(x+(r()*12|0),y+(r()*12|0),3,2,'#857a6c')}
+  if(t==='C'){if(r()<.2)f(x+(r()*14|0),y+(r()*14|0),2,1,'#4a4258')}
+ }
+ // arbres et bambous (au-dessus)
+ for(let ty=0;ty<OWH;ty++)for(let tx=0;tx<OWW;tx++){const t=OW.m[ty][tx],x=tx*T,y=ty*T;
+  if(t==='T'){f(x+6,y+8,4,8,'#5a3a26');circ(x+8,y+5,8,'#1e2e1a');circ(x+8,y+5,7,r()<.15?'#d88aa8':'#3f6f34');circ(x+6,y+3,3,'#5a8f48')}
+  if(t==='J'){for(let k=0;k<3;k++){const bx=x+2+k*5+(r()*2|0);f(bx,y,2,T,'#7ab85a');f(bx,y+(r()*12|0),2,1,'#4a7a3a');f(bx+2,y+4,2,1,'#9ad87a')}}
+ }
+ // cascade
+ f(7*T,2*T,3*T,8*T,'#8ac8f0');for(let k=0;k<20;k++)f(7*T+(r()*46|0),2*T+(r()*126|0),1,6,'#e8f8ff');
+ // maisons
+ for(const h of OW_HOUSES){const x=h.x*T,y=h.y*T,w=h.w*T,hh=h.h*T;f(x,y+hh-14,w,14,'#d8c8a8');f(x,y+hh-14,w,1,'#a89878');for(let k=0;k<h.w;k++)f(x+k*T+3,y+hh-11,10,6,'#3a2a1a');f(x+w/2-6,y+hh-12,12,12,'#4a3220');f(x+w/2,y+hh-12,1,12,'#2a1a10');
+  f(x-3,y,w+6,hh-12,'#1a1218');f(x-2,y+1,w+4,hh-15,h.roof);for(let k=0;k<hh-16;k+=3)f(x-2,y+2+k,w+4,1,'#00000026');f(x-2,y+1,w+4,2,'#ffffff22');
+  if(h.forge){f(x+w-14,y-10,6,12,'#3a3a3a');f(x+w-13,y-10,4,2,'#ff7a2a')}}
+ // sanctuaire
+ {const x=35*T,y=5*T,w=10*T;f(x-6,y-2,w+12,30,'#1a0e10');f(x-5,y-1,w+10,28,'#3a2a3a');for(let k=0;k<28;k+=3)f(x-5,y+k,w+10,1,'#2a1a2a');f(x-8,y+26,w+16,4,'#5a3a2a');f(x,y+30,w,34,'#e8dcc4');for(const px of[0,w/2-2,w-4])f(x+px,y+30,4,34,'#c8303a');f(x+w/2-14,y+40,28,24,'#2a1a10');f(x+w/2-14,y+40,28,2,'#ffd84a')}
+ // torii au pied des marches
+ {const x=37*T,y=23*T;f(x,y-8,6*T,4,'#1a0e10');f(x+1,y-7,6*T-2,3,'#d8343a');f(x+6,y-2,6*T-12,2,'#d8343a');f(x+10,y-4,3,26,'#c8303a');f(x+6*T-13,y-4,3,26,'#c8303a')}
+ // torii brisé
+ {const x=70*T,y=23*T;f(x+2,y,3,22,'#a8303a');f(x+26,y+12,3,10,'#a8303a');f(x-2,y-2,20,3,'#a8303a');f(x+18,y+18,14,3,'#7a2a2a')}
+ // cratère de l'enclume
+ {const cx=62*T+8,cy=44*T+8;circ(cx,cy,14,'#4a5a3a');circ(cx,cy,11,'#3a3a2e');f(cx-6,cy-3,12,4,'#2a2a30');f(cx-3,cy-7,6,5,'#2a2a30');f(cx-5,cy-3,10,1,'#8a8aa0')}
+ // entrée de la grotte (fissure derrière la cascade)
+ f(14*T+3,9*T+2,10,14,'#1a1418');f(14*T+5,9*T+4,6,12,'#0a080c');
+ // grotte intérieure : murs
+ f(88*T,4*T,10*T,2,'#5a4a6a');
+ return c}
+
+/* --- PNJ & sprites --- */
+const OWNPC={
+ gardien:{pal:{H:'#e4e2da',S:'#e8c8a8',E:'#2a2a3a',A:'#c8303a',O:'#f4f0e8',L:'#c8303a'},rows:[]},
+ hyo:{pal:{H:'#3a3a4a',S:'#e0b894',E:'#1a1a2a',A:'#d8a040',O:'#6a5a3a',L:'#3a3a30',Y:'#c8a860'},rows:['..KKKKKKKKKK..','.KYYYYYYYYYYK.','KYYYYYYYYYYYYK']},
+ soldat:{pal:{H:'#2a2a2a',S:'#e0b894',E:'#1a1a2a',A:'#c8a040',O:'#5a5a6a',L:'#2a2a3a',Y:'#4a4a5a'},rows:['....KKKKKK....','...KYYYYYYK...','..KYYYYYYYYK..']},
+ officier:{pal:{H:'#1a1a1a',S:'#e0b894',E:'#1a1a2a',A:'#ffd84a',O:'#7a1a2a',L:'#2a2a3a',Y:'#2a2a2a'},rows:['....KKKKKK....','...KYYYYYYK...']},
+ mamie:{pal:{H:'#e6e6e6',S:'#e8c4a4',E:'#2a2a3a',A:'#d8b0d8',O:'#7a4a7a',L:'#4a2a4a'},rows:[]},
+ paysanne:{pal:{H:'#3a2a1a',S:'#d8a882',E:'#1a1a2a',A:'#c8a040',O:'#6a8a3a',L:'#4a3a2a',Y:'#d8c070'},rows:['..KKKKKKKKKK..','.KYYYYYYYYYYK.']},
+ pecheur:{pal:{H:'#2a2a3a',S:'#c89870',E:'#1a1a2a',A:'#e8e8e8',O:'#3a6a9a',L:'#2a3a4a'},rows:[]},
+ tisserande:{pal:{H:'#1a1a2a',S:'#f0d0b0',E:'#1a1a2a',A:'#ffd84a',O:'#8a5ab8',L:'#4a2a6a'},rows:[]},
+ conteur:{pal:{H:'#cfcfcf',S:'#d8b090',E:'#1a1a2a',A:'#8a6a4a',O:'#6a5a4a',L:'#3a3028'},rows:[]},
+ algue:{pal:{H:'#4a3a2a',S:'#d8a882',E:'#1a1a2a',A:'#4a8a4a',O:'#2a6a6a',L:'#2a3a3a'},rows:[]},
+ enfant:{pal:{H:'#2a1a1a',S:'#f0d0b0',E:'#1a1a2a',A:'#ff8a6a',O:'#e8a040',L:'#5a3a2a'},rows:[]},
+ bucheron:{pal:{H:'#3a2a1a',S:'#c89870',E:'#1a1a2a',A:'#5a3a1a',O:'#8a4a2a',L:'#3a2a1a'},rows:[]},
+ villageois:{pal:{H:'#2a2a2a',S:'#e0b894',E:'#1a1a2a',A:'#c8a040',O:'#5a7a8a',L:'#3a3a3a'},rows:[]},
+ hiyori:{pal:{H:'#fff0c0',S:'#fff4e0',E:'#ffb84a',A:'#ff9a7a',O:'#ffd8a0',L:'#ffe8c0'},rows:[]}
+};
+for(const k in OWNPC){try{buildSpr(OWNPC[k])}catch(e){}}
+const OWSPK={
+ asahi:{n:'Asahi',r:'enfant du sanctuaire',hero:0},oboro:{n:'Oboro',r:'pêcheur du marais',hero:3},hagane:{n:'Hagane',r:'apprenti forgeron',hero:6},
+ gardien:{n:'Le gardien',r:'gardien du sanctuaire',npc:'gardien'},hyo:{n:'Hyō',r:'marchand ambulant',npc:'hyo'},off:{n:'L’officier',r:'agent du recensement impérial',npc:'officier'},
+ soldat:{n:'Le soldat',r:'garde impérial',npc:'soldat'},hozuki:{n:'Hōzuki',r:'prêtre des lanternes',art:'hozuki'},hiyori:{n:'Hiyori',r:'kami de l’aube d’Asagiri',npc:'hiyori'},
+ mamie:{n:'La grand-mère',r:'voisine du sanctuaire',npc:'mamie'},paysanne:{n:'La paysanne',r:'cultivatrice de riz',npc:'paysanne'},pecheur:{n:'Le pêcheur',r:'pêcheur du port',npc:'pecheur'},
+ tisserande:{n:'La tisserande',r:'villageoise',npc:'tisserande'},conteur:{n:'Le vieux conteur',r:'villageois',npc:'conteur'},algue:{n:'Le ramasseur d’algues',r:'villageois',npc:'algue'},
+ enfant:{n:'L’enfant',r:'fils de la paysanne',npc:'enfant'},bucheron:{n:'Le bûcheron',r:'coupeur de bambous',npc:'bucheron'},villageois:{n:'Un villageois',r:'habitant d’Asagiri',npc:'villageois'},
+ nar:{n:'',r:''}
+};
+
+/* --- Kegare --- */
+const KG={
+ kirikage:{n:'Kirikage',jp:'霧影',hp:26,r:6,spd:34,dmg:8,c:'#cfd6e6',d:'Ombre de brume sans visage. Naît de la peur de se perdre dans le brouillard du matin.'},
+ asamoya:{n:'Asamoya',jp:'朝靄',hp:30,r:6,spd:26,dmg:10,c:'#e8d8f0',d:'Voile de brume qui s’efface puis revient. Intouchable quand il pâlit.'},
+ tsuyudama:{n:'Tsuyudama',jp:'露玉',hp:22,r:5,spd:30,dmg:7,c:'#9fe0ff',d:'Goutte de rosée qui sautille et crache des perles froides.'},
+ usuhi:{n:'Usuhi',jp:'薄日',hp:34,r:6,spd:40,dmg:9,c:'#f4eec0',d:'Soleil pâle qui brûle sans chaleur. Rôde à la lisière avant l’Ōmagatoki.'},
+ akegarasu:{n:'Akegarasu',jp:'明烏',hp:18,r:5,spd:55,dmg:8,c:'#2a2838',d:'Corbeau de l’aube sans visage. Plonge sur ceux qui marchent seuls.'},
+ ogiri:{n:'Ōgiri',jp:'大霧',hp:320,r:16,spd:16,dmg:16,c:'#dfe4f0',giant:1,d:'Kegare géant. Un brouillard entier. Les tirs s’y perdent : seule la lumière le rend vulnérable.'},
+ kurohi:{n:'Kurohi',jp:'黒日',hp:280,r:14,spd:20,dmg:14,c:'#2a1a2a',giant:1,d:'Kegare géant. Un soleil noir, né de la peur que l’aube ne revienne pas.'},
+ shirotae:{n:'Shirotae',jp:'白妙',hp:260,r:14,spd:30,dmg:12,c:'#f4f4f8',giant:1,d:'Kegare géant. Une étoffe blanche immense, née de la peur des linceuls.'},
+ tsuyucho:{n:'Tsuyuchō',jp:'露蝶',hp:6,r:4,spd:45,c:'#8ff0ff',pas:1,d:'Créature magique passive. Papillon de rosée : s’il te voit, il alerte les Kegare autour.'},
+ hidamari:{n:'Hidamari',jp:'陽溜',hp:8,r:6,spd:0,c:'#ffe08a',pas:1,d:'Créature magique passive. Flaque de lumière vivante : frappe-la pour récolter des éclats de lumière.'},
+ kirisagi:{n:'Kirisagi',jp:'霧鷺',hp:20,r:6,spd:14,c:'#e8f0f8',pas:1,d:'Créature magique passive. Héron de brume, inoffensif.'}
+};
+const OWZ=[{r:[3,22,13,26],m:['kirikage','asamoya','tsuyudama'],p:['tsuyucho','hidamari','kirisagi'],n:4},{r:[66,10,12,36],m:['akegarasu','kirikage'],p:['tsuyucho'],n:3},{r:[53,10,13,12],m:['usuhi','akegarasu'],p:['hidamari'],n:3},{r:[2,46,22,3],m:['tsuyudama'],p:['kirisagi'],n:2},{r:[2,14,14,8],m:['kirikage','asamoya'],p:['hidamari'],n:2}];
+
+/* --- Livre des légendes --- */
+const OWPG={
+ conte:['Le conte populaire','On raconte qu’une nuit sans fin tomba sur le monde, que les yōkai sortirent de l’ombre, et que l’Empereur leva la main pour ramener le soleil. Tout le monde connaît ce conte.'],
+ registre:['Le registre des naissances','Au jour de l’éclipse, deux naissances : Asahi, au sanctuaire. Un enfant sans nom, au marais. La ligne d’en dessous a été grattée au couteau.'],
+ cloches:['Les cloches muettes','Ces petites cloches ne sonnent plus depuis cent ans. Les anciens disent qu’elles se taisent quand le ciel ment. Tu as retrouvé leur air.'],
+ danse:['La danse à l’aube','Au fond de la grotte, une pierre lisse porte des traces de pas. À l’aube, tes pieds les retrouvent tout seuls : la danse d’Hiyori, celle qu’on dansait avant l’Empereur.'],
+ encens:['La boîte à encens','Sous le couvercle, une carte du monde. L’écriture est fine, penchée, précise. Signée d’un seul trait : « K. »'],
+ enclume:['L’enclume tombée du ciel','Une enclume est tombée du ciel l’année de l’éclipse. Elle est encore tiède. Personne n’a jamais pu la soulever. Sauf, dit-on, un enfant de la forge.'],
+ marees:['La pierre des marées','Une pierre gravée de deux yeux : l’un ouvert, l’autre fermé. Quand la mer mouille l’œil ouvert, la marée monte. L’œil fermé, lui, n’est jamais mouillé.'],
+ epouvantail:['L’épouvantail qui bouge','Au crépuscule, l’épouvantail tourne la tête. Il a murmuré : « On nous dit quand mordre. »'],
+ contes:['Les trois versions du conte','La tisserande : l’Empereur a levé la main. Le pêcheur : il a « bu » la nuit. Le vieux conteur : le soleil n’est jamais revenu, on regarde autre chose depuis.'],
+ fresque:['La fresque des deux Yeux','Une femme aux yeux bandés tient un soleil et une lune. Quelqu’un a peint un troisième œil sur son front, puis l’a effacé.'],
+ torii:['Le torii brisé','Ce torii marquait le chemin d’un kami. Le kami est parti. Ou on l’a fait partir. Le bois est brûlé de l’intérieur.'],
+ hozuki:['Hōzuki, le prêtre des lanternes','Ami de l’Empereur. On lui avait promis un bout de paradis. Il volait la lumière des fêtes pour la donner à quelqu’un. Il est mort avant de dire qui.'],
+ recit:['Le récit de Hyō','Une déesse aveugle. Une éclipse volée. Une nuit sans fin. Un Sceau qui boit le Soleil, une lune peinte. Des fragments dans les Gardiens. Deux élus : le rayon et la larme.'],
+ coeur:['Le Cœur d’Aube','Donné par Hiyori. Il tire vers les statues des kami. Une statue rallumée révèle la région et devient un point de téléportation.']
+};
+
+/* --- état --- */
+function owSave(){if(!SV.ow||!OW.p)return;const s=owS();s.x=OW.p.x;s.y=OW.p.y;s.h=OW.p.h;svSave()}
+function owStep(n){owS().st=n;owSave();owObj()}
+function owPage(id){const s=owS();if(s.pg.includes(id))return;s.pg.push(id);svSave();toast('Livre des légendes','Nouvelle page : '+OWPG[id][0]);try{sfx.skill()}catch(e){}}
+function owItem(id,n,lbl){const s=owS();s.it[id]=(s.it[id]|0)+(n==null?1:n);svSave();if(lbl)toast('Objet obtenu',lbl)}
+function owOfu(n,why){SV.ofu=(SV.ofu|0)+n;svSave();toast('+'+n+' 札 ofuda',why)}
+function owQ(id,v){owS().q[id]=v;svSave();owObj()}
+const owTod=()=>{const s=owS(),st=s.st;if(s.f.night)return 3;if(st>=12)return 1;if(st>=10)return 4;if(st>=8)return 2;if(st>=4)return 1;return 0};
+
+/* --- objets de la carte --- */
+const OWO=[];
+function owO(o){const[x,y]=owP(o.x,o.y);o.px=x;o.py=y;OWO.push(o);return o}
+function owDefs(){OWO.length=0;
+ owO({id:'gardien',x:43,y:12,spk:'gardien',sol:1,talk:tGardien});
+ owO({id:'oboro',x:40,y:23,spk:'oboro',hero:3,sol:1,cond:()=>owS().st<=1,talk:tOboro});
+ owO({id:'off',x:40,y:31,spk:'off',sol:1,cond:()=>owS().st<=2,talk:()=>owCensus()});
+ owO({id:'sold1',x:38,y:31,spk:'soldat',sol:1,cond:()=>owS().st<=2});
+ owO({id:'sold2',x:42,y:31,spk:'soldat',sol:1,cond:()=>owS().st<=2});
+ owO({id:'hagane',x:47,y:34,spk:'hagane',hero:6,sol:1,cond:()=>!(owS().st>=8&&owS().st<10),talk:tHagane});
+ owO({id:'hyo',x:43,y:33,spk:'hyo',sol:1,cond:()=>owS().st>=5&&!owS().f.hyoGone,talk:tHyo});
+ owO({id:'etal',x:44,y:33,k:'etal',sol:1,cond:()=>owS().st>=5&&!owS().f.hyoGone});
+ owO({id:'paysanne',x:7,y:30,spk:'paysanne',sol:1,talk:tPaysanne});
+ owO({id:'pecheur',x:34,y:47,spk:'pecheur',sol:1,talk:tPecheur});
+ owO({id:'mamie',x:27,y:34,spk:'mamie',sol:1,talk:tMamie});
+ owO({id:'enfant',x:12,y:44,spk:'enfant',sol:1,talk:tEnfant});
+ owO({id:'bucheron',x:60,y:14,spk:'bucheron',sol:1,talk:tBucheron});
+ owO({id:'tisserande',x:50,y:37,spk:'tisserande',sol:1,talk:()=>tConte(0)});
+ owO({id:'algue',x:22,y:47,spk:'algue',sol:1,talk:()=>tConte(1)});
+ owO({id:'conteur',x:56,y:45,spk:'conteur',sol:1,talk:()=>tConte(2)});
+ owO({id:'ls1',x:64,y:10,spk:'soldat',sol:1,cond:()=>owS().st<11,talk:tLisiere});
+ owO({id:'ls2',x:65,y:10,spk:'soldat',sol:1,cond:()=>owS().st<11,talk:tLisiere});
+ owO({id:'statue',x:32,y:11,k:'statue',sol:1,lbl:'Statue d’Hiyori',talk:tStatue});
+ owO({id:'hiyori',x:32,y:13,spk:'hiyori',k:'hiyori',cond:()=>owS().st===10,talk:tHiyori});
+ owO({id:'autel',x:40,y:11,k:'autel',sol:1,lbl:'Autel',talk:tAutel});
+ owO({id:'cloche',x:47,y:10,k:'cloche',sol:1,lbl:'Grande cloche',talk:tCloche});
+ owO({id:'vanne',x:50,y:8,k:'vanne',sol:1,lbl:'Vannes de lumière',talk:tVanne});
+ owO({id:'fresque',x:37,y:9,k:'fresque',lbl:'Fresque',talk:()=>owLore('fresque',[['nar','Une fresque délavée sur le mur du sanctuaire.'],['nar','Une femme aux yeux bandés tient un soleil et une lune. Sur son front, la trace d’un troisième œil, effacé à la hâte.'],['oboro','Quelqu’un ne voulait pas qu’on le voie.']])});
+ [[30,16],[34,16],[46,16],[50,16]].forEach(([x,y],i)=>owO({id:'bell'+i,x,y,k:'clochette',bi:i,sol:1,lbl:'Clochette muette',talk:()=>owBellHit(i)}));
+ owO({id:'registre',x:34,y:42,k:'registre',lbl:'Registre',cond:()=>owS().st>=3,talk:tRegistre});
+ owO({id:'enclume',x:62,y:44,k:'pierre',lbl:'Enclume',talk:()=>owLore('enclume',[['nar','Au fond du cratère, une enclume noire. Elle est tiède.'],['asahi','Hagane m’a dit qu’elle est tombée du ciel l’année de notre naissance.'],['oboro','Elle vibre. Comme si elle attendait quelqu’un.']])});
+ owO({id:'marees',x:24,y:48,k:'pierre',lbl:'Pierre des marées',talk:()=>owLore('marees',[['nar','Une pierre gravée de deux yeux. L’un ouvert, l’autre fermé.'],['oboro','L’œil fermé n’est jamais mouillé. Même à marée haute.'],['asahi','Comme s’il dormait.']])});
+ owO({id:'epouv',x:6,y:33,k:'epouv',sol:1,lbl:'Épouvantail',talk:tEpouv});
+ owO({id:'torii',x:71,y:25,k:'none',lbl:'Torii brisé',talk:()=>owLore('torii',[['nar','Un torii brisé, noirci. Le bois a brûlé de l’intérieur.'],['asahi','Il y avait un chemin de kami, ici.'],['oboro','Il n’y en a plus.']])});
+ owO({id:'kappa',x:45,y:56,k:'remous',lbl:'Remous',cond:()=>owS().q.kappa===1,talk:tKappa});
+ owO({id:'grotte',x:14,y:10,k:'none',lbl:'Fissure derrière la cascade',talk:()=>owWarp(92.5*OWT,12*OWT+4,'Vous vous glissez derrière la cascade…')});
+ owO({id:'sortie',x:92,y:13,k:'none',lbl:'Sortie de la grotte',talk:()=>owWarp(14*OWT+8,11*OWT+12,'Retour à la lumière.')});
+ owO({id:'boite',x:90,y:6,k:'boite',lbl:'Boîte à encens',cond:()=>owS().q.encens===1&&!owS().it.boite,talk:tBoite});
+ owO({id:'danse',x:95,y:6,k:'danse',lbl:'Pierre lisse',talk:tDanse});
+ [[30,50],[36,50],[41,50]].forEach(([x,y],i)=>owO({id:'lant'+i,x,y,k:'lanterne',li:i,lbl:'Lanterne flottante',cond:()=>owS().st>=7,talk:()=>tLant(i)}));
+ owO({id:'hozuki',x:40,y:17,spk:'hozuki',k:'hozuki',sol:1,cond:()=>owS().st===9,talk:()=>owSay([['hozuki','Rendez-moi cette lumière !']],()=>owFight('hozuki'))});
+ // téléporteurs
+ owO({id:'tp_port',x:41,y:45,k:'tp',tp:'port',lbl:'Téléporteur du port'});
+ owO({id:'tp_riz',x:11,y:37,k:'tp',tp:'riz',lbl:'Téléporteur des rizières'});
+ owO({id:'tp_lis',x:63,y:13,k:'tp',tp:'lis',lbl:'Téléporteur de la lisière'});
+}
+const OWTP={sanct:{n:'Statue d’Hiyori',x:32,y:13,st:1},port:{n:'Port',x:41,y:46},riz:{n:'Rizières',x:11,y:38},lis:{n:'Lisière des bambous',x:63,y:14}};
+const owOb=id=>OWO.find(o=>o.id===id);
+
+/* --- dialogues --- */
+function owSay(lines,cb){OW.dlg={l:lines.filter(Boolean),i:-1,cb,t:0};owDlgNext()}
+function owDlgNext(){const d=OW.dlg;if(!d)return;
+ if(d.i>=0&&d.l[d.i]&&OW.dlgShown<d.l[d.i][1].length){OW.dlgShown=1e9;return}
+ d.i++;while(d.i<d.l.length&&typeof d.l[d.i]==='function'){try{d.l[d.i]()}catch(e){console.error(e)}if(OW.dlg!==d){const n=OW.dlg;if(n){n.l.push(...d.l.slice(d.i+1));const c1=n.cb,c2=d.cb;n.cb=(c1||c2)?()=>{if(c1)c1();if(c2)c2()}:null}return}d.i++}
+ if(d.i>=d.l.length){OW.dlg=null;$('owd').classList.remove('on');const cb=d.cb;if(cb)cb();return}
+ const[who,txt]=d.l[d.i],sp=OWSPK[who]||OWSPK.nar;OW.dlgShown=0;OW.dlgT=0;
+ const e=$('owd');e.classList.add('on');e.classList.toggle('nar',who==='nar');e.querySelector('b').textContent=sp.n;e.querySelector('small').textContent=sp.r?'('+sp.r+')':'';e.querySelector('p').textContent='';
+ const cv_=e.querySelector('canvas'),g=cv_.getContext('2d');g.clearRect(0,0,44,44);g.imageSmoothingEnabled=false;
+ if(sp.hero!=null){try{portrait(g,HEROES[sp.hero])}catch(x){}}
+ else if(sp.npc){const n=OWNPC[sp.npc];g.fillStyle='#2a1d48';g.fillRect(0,0,44,44);if(n.spr)g.drawImage(n.spr[0][0],0,0,14,11,1,6,42,33)}
+ else if(sp.art){g.fillStyle='#2a1d48';g.fillRect(0,0,44,44);const c2=owArt(sp.art);if(c2)g.drawImage(c2,3,0,15,13,0,2,44,38)}
+ cv_.style.display=who==='nar'?'none':'';try{bp(520+Math.random()*80,.03,'square',.03)}catch(x){}}
+function owDlgTick(dt){const d=OW.dlg;if(!d||d.i<0)return;const L=d.l[d.i];if(!L)return;const txt=L[1];if(OW.dlgShown<txt.length){OW.dlgT+=dt;const n=Math.min(txt.length,Math.floor(OW.dlgT*55));if(n!==OW.dlgShown){OW.dlgShown=n;$('owd').querySelector('p').textContent=txt.slice(0,n)}}else $('owd').querySelector('p').textContent=txt}
+function owCine(lines,cb,opt){OW.cine={l:lines,i:-1,cb,t:0,o:opt||{}};const c=$('owc');c.classList.add('on');c.classList.toggle('dark',!(opt&&opt.clear));owCineNext()}
+function owCineNext(){const c=OW.cine;if(!c)return;if(c.t<.35&&c.i>=0)return;c.i++;c.t=0;if(c.i>=c.l.length){OW.cine=null;$('owc').classList.remove('on');if(c.cb)c.cb();return}const L=c.l[c.i];const p=$('owc').querySelector('p');p.classList.remove('in');void p.offsetWidth;p.innerHTML=L;p.classList.add('in');try{bp(220,.4,'sine',.06)}catch(e){}}
+function owBusy(){return !!(OW.dlg||OW.cine||OW.pan)}
+
+/* --- scénario --- */
+function owIntro(){owCine(['<i>Le conte populaire</i>','On raconte qu’autrefois, le ciel s’éteignit.','Une nuit sans fin tomba sur le monde. Les yōkai sortirent de l’ombre, et les hommes apprirent la peur.','Alors vint l’Empereur. Il leva la main… et le soleil revint.','Depuis, chaque année, on sonne les cloches du crépuscule pour remercier notre sauveur.','C’est le conte que tout le monde connaît.','<b>Chapitre 1</b><br><big>Les cloches d’Asagiri</big><br><small>朝霧の鐘</small>'],()=>{owPage('conte');owStep(1);owSay([['nar','Asagiri, village de la brume. L’aube du jour de la fête.'],['gardien','Asahi ! Les marches ne vont pas se balayer toutes seules. Ce soir, c’est la fête du crépuscule.'],['gardien','Et quelqu’un monte l’escalier. Va voir qui c’est.']])})}
+function tGardien(){const s=owS(),st=s.st;
+ if(st<=1)return owSay([['gardien','Quelqu’un attend au pied des marches. Va l’accueillir.']]);
+ if(st===2)return owSay([['gardien','Le recensement impérial est sur la place. Faites-vous enregistrer, tous les deux.']]);
+ if(st===3)return owSay([['gardien','Le battant de la grande cloche est fêlé. La forge est en bas, à droite de la place.']]);
+ if(st===4)return owSay([['gardien','Tu as le battant ? Accroche-le à la grande cloche, là-bas.']]);
+ if(st===5)return owSay([['gardien','Un marchand vient d’arriver sur la place. Il vend de l’encens, il paraît.']]);
+ if(st===6)return owSay([['gardien','Riz, poisson salé, encens. Posez tout sur l’autel.']]);
+ if(st===7)return owSay([['gardien','Les lanternes du port, vite. Le soleil baisse.']]);
+ if(st===8)return owSay([['gardien','La prière va commencer. Restez près de moi.']]);
+ if(st>=10)return owSay([['gardien','Hiyori… éveillée. J’ai prié soixante ans devant cette statue sans y croire vraiment.'],['gardien','Partez. Le sanctuaire tiendra.']]);
+ owSay([['gardien','…']])}
+function tOboro(){owSay([['oboro','Des anguilles. Pour l’autel.'],['asahi','Tu viens d’où ? Je ne t’ai jamais vu.'],['oboro','Du marais. Il fait toujours un peu nuit, là-bas.'],['nar','Le gardien descend les marches en soufflant.'],['gardien','Toi, le garçon aux anguilles. Je te paie la journée si tu aides Asahi. Il y a trop à faire avant ce soir.'],['oboro','… D’accord.'],['gardien','Bien. Le recensement impérial est arrivé ce matin : allez vous faire enregistrer sur la place.'],['gardien','Et le battant de la grande cloche est fêlé. Il faudra passer à la forge.'],()=>{owS().duo=1;owStep(2);banner('Oboro rejoint Asahi','Shift : changer de héros · ils font toutes les quêtes ensemble',2.4)}])}
+function owCensus(){if(owS().st!==2||OW.wave||OW.cen)return;OW.cen=1;owSay([['off','Halte. Recensement de l’Empereur. Nom, village.'],['asahi','Asahi, du sanctuaire.'],['off','Et toi ?'],['oboro','…'],['off','Ton nom, gamin. C’est un ordre impérial.'],['oboro','Mon nom n’appartient qu’à moi.'],['off','Insolent. Gardes, saisissez-le.'],['asahi','Attendez ! Il travaille pour le sanctuaire aujourd’hui. Notez : Oboro, du marais. Je réponds de lui.'],['off','… Ça ira pour cette fois. L’Empereur voit tout. Souviens-t’en.'],['villageois','Là ! Dans la brume ! Des ombres !'],['off','Des Kegare en plein jour ?! Repli !'],()=>{banner('Kegare 穢れ','Créatures sans visage, nées de la peur des hommes',2.4);owHelp();owWave([['kirikage',36,33],['kirikage',44,33],['kirikage',40,29],['asamoya',37,36],['kirikage',43,37]],()=>owSay([()=>{OW.cen=0},['villageois','Partis… Merci. D’habitude, ils ne sortent qu’à la nuit tombée.'],['asahi','La brume est plus épaisse chaque année.'],['oboro','Et les soldats ont fui les premiers.'],()=>owStep(3)]))}])}
+function owHelp(){const m=MOB;owSay([['nar',m?'Joystick gauche : se déplacer · joystick droit : viser et tirer.':'ZQSD / flèches : se déplacer · clic gauche maintenu : tirer vers la souris.'],['nar',m?'避 : esquive · ⇄ : changer de héros · 話 : parler.':'Espace : esquive · Shift : changer de héros · E : parler · Tab : carte · J : journal.']])}
+function tHagane(){const s=owS(),st=s.st;
+ if(st===3)return owSay([['hagane','Asahi ! Tu viens pour le battant ? Le vieux est au port, c’est moi qui tiens la forge aujourd’hui.'],['asahi','Il est fêlé. La cloche doit sonner ce soir.'],['hagane','Fais voir…'],['nar','Hagane pose la main sur le bronze. Le métal chante. La fêlure se referme. Sans feu.'],['oboro','Le four est éteint.'],['hagane','… Ouais. Ça m’arrive, des fois. Le dis pas au vieux, il croirait que je sèche le travail.'],['asahi','Ton secret est gardé.'],['hagane','Et si tu veux apprendre à parer un coup, reviens me voir. Je te lance des lames, tu les renvoies.'],()=>{owItem('battant',1,'Battant de cloche réparé');owStep(4);s.q.defi=s.q.defi||1;svSave()}]);
+ if(st>=11&&!s.f.lame)return owSay([['hagane','Vous partez, alors.'],['hagane','Tenez. Je l’ai forgée cette nuit. Sans feu, évidemment.'],()=>{s.f.lame=1;owItem('lame',1,'Lame de Hagane');owPage('enclume')},['hagane','Moi, je reste. Le village a besoin de quelqu’un. Mais appelez-moi, et je viendrai.']]);
+ if(s.q.defi===1)return owSay([['hagane','Prêt pour le défi ? Je lance six lames. Pare-les juste avant l’impact.'],['nar',MOB?'Bouton 返 au bon moment. Cinq parades pour gagner.':'Touche F au bon moment. Cinq parades pour gagner.']],()=>owDefiStart());
+ if(st<3)return owSay([['hagane','Salut, Asahi ! Je suis débordé, repasse plus tard.']]);
+ owSay([['hagane',st>=10?'Je garde le village. Allez-y.':'La cloche tiendra. Le bronze, je le sens, maintenant.']])}
+function tCloche(){const s=owS();if(s.st===4&&s.it.battant){owSay([['nar','Tu accroches le battant. La grande cloche sonne, claire, sur tout le village.'],()=>owBellSnd(196,2.5),['gardien','Parfait. Bon. Il nous faut les offrandes pour l’autel : riz, poisson salé, encens.'],['gardien','Un marchand vient d’arriver sur la place. Il a de l’encens, paraît-il.'],()=>{s.it.battant=0;owStep(5)}]);return}
+ owSay([['nar',s.st>=5?'La grande cloche. Le battant tient bien.':'La grande cloche. Son battant pend, fêlé.']])}
+function tHyo(){const s=owS(),st=s.st;
+ if(st===5)return owSay([['hyo','Bienvenue, bienvenue ! Encens, papier, lanternes… Tiens. Toi.'],['oboro','Moi ?'],['hyo','Cette lanterne t’attend depuis longtemps. Elle est à toi. Gratuite.'],['oboro','Personne ne donne rien gratuitement.'],['hyo','Disons que tu me la paieras plus tard. Avec les intérêts.'],()=>owItem('lanterne',1,'Lanterne d’Oboro'),['asahi','Il nous faut de l’encens pour l’autel.'],['hyo','Le meilleur de la côte. Pour le sanctuaire, je fais crédit. Je suis un marchand généreux, aujourd’hui.'],()=>{owItem('encens',1,'Encens');owStep(6)},['hyo','Le riz, demandez à la paysanne des rizières. Le poisson salé, au port.']]);
+ if(st>=11&&!s.f.hyoBye)return owSay([['hyo','Moi, je vais vers l’est. Les affaires.'],['asahi','On vous reverra ?'],['hyo','On se recroisera. Les marchands, ça traîne partout.'],['hyo','La Forêt est au nord, derrière les bambous. Les soldats ont décampé cette nuit, la route est libre.'],()=>{s.f.hyoBye=1;s.f.hyoGone=1;svSave();owObj()}]);
+ if(st>=10)return owSay([['hyo','Le Cœur d’Aube tire vers les statues des kami. Suivez-le.']]);
+ owSay([['hyo','Encens, papier, lanternes. Tout est à vendre. Sauf ce qui ne l’est pas.']])}
+function tPaysanne(){const s=owS();
+ if(s.st===6&&!s.it.riz)return owSay([['paysanne','Du riz pour l’autel ? Prenez ce sac.'],['paysanne','Il a mal poussé, cette année. Trop de brume.'],()=>owItem('riz',1,'Sac de riz'),()=>{if(!s.q.brume){s.q.brume=1;svSave()}},['paysanne','Et une brume énorme rôde dans les rizières. Une brume qui bouge toute seule. Si vous pouviez…']]);
+ if(s.q.brume===1)return owSay([['paysanne','La grande brume se tient au nord des rizières, près de la falaise.']],()=>owBrume());
+ if(s.q.brume===2)return owSay([['paysanne','Les tirs se perdent dedans ? Le gardien parle des vannes de lumière du sanctuaire… au fond de la cour, à droite.']]);
+ if(s.q.brume===3)return owSay([['paysanne','La brume est partie. Mes pousses respirent.']]);
+ if(!s.q.brume){s.q.brume=1;svSave();return owSay([['paysanne','Une brume énorme rôde dans les rizières. Une brume qui bouge toute seule. Si vous pouviez la chasser…']],()=>owObj())}
+ owSay([['paysanne','Belle journée. Enfin, pour la brume.']])}
+function owBrume(){const s=owS();if(OW.wave)return;owWave([['kirikage',7,24],['asamoya',11,24],['kirikage',13,25],['asamoya',5,25]],()=>{const g=owSpawn('ogiri',9*OWT,23*OWT,1);g.q=1;OW.wave={list:[g],cb:()=>{s.q.brume=3;svSave();owOfu(3,'La brume des rizières');owObj()}};if(!s.f.vannes){s.q.brume=2;svSave();owSay([['oboro','Les tirs se perdent dedans.'],['asahi','Il faut de la lumière. Les vannes du sanctuaire !']])}})}
+function tVanne(){const s=owS();if(s.f.vannes)return owSay([['nar','Les vannes de lumière sont ouvertes. Des miroirs renvoient le soleil vers les rizières.']]);owSay([['nar','Un vieux mécanisme : des miroirs de bronze et des volets de bois.'],['nar','Tu tires le levier. Un faisceau doré traverse la brume jusqu’aux rizières.'],()=>{s.f.vannes=1;svSave();try{sfx.sup()}catch(e){}banner('Vannes de lumière ouvertes','L’Ōgiri est maintenant vulnérable',2)}])}
+function tPecheur(){const s=owS();
+ if(s.st===6&&!s.it.poisson)return owSay([['pecheur','Du poisson salé pour l’autel ? Prenez.'],()=>owItem('poisson',1,'Poisson salé'),['pecheur','Et dites au gardien que le kappa a encore volé mes filets, au bout du ponton.'],()=>{if(!s.q.kappa){s.q.kappa=1;svSave();owObj()}}]);
+ if(s.q.kappa===1)return owSay([['pecheur','Le kappa est au bout du ponton. Faites attention, les planches sont pourries.']]);
+ if(s.q.kappa===2)return owSay([['pecheur','Mes filets ! Vous êtes fous, tous les deux. Merci.']]);
+ if(!s.q.kappa){s.q.kappa=1;svSave();owObj();return owSay([['pecheur','Un kappa me vole mes filets, au bout du ponton. Personne n’ose y aller.']])}
+ owSay([['pecheur','La mer est calme. Trop calme.']])}
+function tKappa(){owSay([['nar','L’eau bouillonne au bout du ponton. Deux yeux jaunes remontent à la surface.'],['oboro','Le voleur de filets.']],()=>owFight('kappa'))}
+function tAutel(){const s=owS();if(s.st===6){if(s.it.riz&&s.it.poisson&&s.it.encens){owSay([['nar','Riz, poisson salé, encens. Les anguilles d’Oboro. L’autel est prêt.'],['gardien','Bien. Dernière chose : les lanternes sur l’eau, au port. Il faut les allumer avant le coucher du soleil.'],()=>owStep(7)]);return}const m=[];if(!s.it.riz)m.push('riz');if(!s.it.poisson)m.push('poisson salé');if(!s.it.encens)m.push('encens');return owSay([['nar','Il manque encore : '+m.join(', ')+'.']])}
+ owSay([['nar',s.st>6?'L’autel. L’encens fume encore.':'L’autel du sanctuaire.']])}
+function tLant(i){const s=owS();if(s.st!==7)return owSay([['nar','Une lanterne flotte doucement.']]);s.f['l'+i]=1;svSave();try{owBellSnd(330+i*110,1)}catch(e){}const n=[0,1,2].filter(k=>s.f['l'+k]).length;banner('Lanterne allumée',n+' / 3',1);if(n>=3)owSay([['nar','Les trois lanternes dérivent vers le large. Le soleil se couche sur Asagiri.'],['nar','L’Ōmagatoki. L’heure où l’on croise les démons.'],['oboro','La fête commence. On monte ?'],()=>{if(s.q.soleils===1){s.q.soleils=4;toast('Quête manquée','Les soleils pâles ont disparu avec le jour')}owStep(8)}])}
+function owFestival(){const s=owS();owSay([['nar','Le village est monté au sanctuaire. On allume l’encens.'],['gardien','Que les cloches remercient notre sauveur…'],()=>{for(let i=0;i<4;i++)setTimeout(()=>owBellSnd(523*[1,1.25,1.5,1.68][i],1.6),i*300)},['nar','Les clochettes muettes sonnent. Toutes seules.'],['gardien','Qui a sonné ?! Personne ne touche les cloches avant la prière !'],['nar','La statue d’Hiyori ouvre les yeux.'],()=>{s.f.eyes=1},['asahi','Elle… nous regarde.'],['nar','En bas des marches, une procession de lanternes monte dans la nuit. La Parade.'],()=>{s.f.parade=1;owStep(9)},['hozuki','Mes enfants. N’ayez pas peur. Ce soir, la parade passe par Asagiri, au nom de l’Empereur.'],['nar','Une lueur dorée flotte autour d’Asahi. Dans la lanterne d’Oboro, une lueur bleue.'],['hozuki','… Ces éclats. Cette lumière. Vous la portez en vous ?'],['hozuki','Il m’avait promis que plus personne ne la porterait. Il m’avait promis un bout de paradis !'],['hozuki','Rendez-la. RENDEZ-LA !']],()=>owFight('hozuki'))}
+function owAfterBoss(){const s=owS();s.f.night=1;owPage('hozuki');owSay([['hozuki','La lumière… il a dit qu’elle était à lui…'],['nar','Hyō monte les marches, sa lanterne à la main.'],['hozuki','Toi… le marchand… je te connais… tu es…'],['nar','Hōzuki s’éteint avant d’achever. Ses lanternes tombent une à une.'],['hyo','Il délirait.'],['asahi','Il vous connaissait ?'],['hyo','Tout le monde connaît un marchand.'],['hagane','J’ai tout vu. J’étais caché au pied des marches.'],['hagane','Ce truc que je fais avec le métal… ça a un rapport, hein ?'],['hyo','Plus que tu ne crois. Tu es un Gardien, gamin. Le premier qu’on retrouve.'],['hagane','Un quoi ?'],['hyo','Asseyez-vous. Il est temps que quelqu’un vous raconte la vraie histoire.']],()=>owRecit())}
+function owRecit(){const s=owS();owCine(['<i>Autour du feu, Hyō fait danser des ombres avec ses mains.</i>','« Au commencement, il y avait une déesse aveugle. Dans le ciel, ses deux Yeux : le Soleil et la Lune. »','« Un jour, quelqu’un a volé une éclipse. L’instant exact où les deux Yeux se regardent. »','« Après, la nuit sans fin. Les yōkai. Tout ce que raconte le conte… mais à l’envers. »','« Le Sceau boit le Soleil. La lune que vous voyez la nuit est peinte. Une fausse lune. »','« Le Soleil s’est brisé en fragments. Ils dorment dans des gens. Les Gardiens. » <i>Il regarde Hagane.</i> « Tu en portes un. »','« Et il y a les élus des deux Yeux. Toi, Asahi : le rayon. Toi, Oboro : la larme. Nés le jour de l’éclipse. »','« Si vous voulez rendre le ciel, il faudra réunir les Gardiens, réveiller les kami, rallumer leurs statues. Commencez par la Forêt, au nord. Le chemin, j’ai tracé… »','« … il a tracé une carte, autrefois. Un vieux fou. Peu importe. »'],()=>{owPage('recit');owSay([['oboro','Comment vous savez tout ça ?'],['hyo','Je suis marchand. Je vends aussi des histoires.'],['hagane','Moi, je reste au village. Quelqu’un doit le garder. Mais si vous m’appelez, je viendrai.'],['nar','La nuit passe. Personne ne dort.'],()=>{s.f.night=0;owStep(10);banner('L’aube','La statue d’Hiyori brille',2)}])})}
+function tStatue(){const s=owS();
+ if(s.st===10&&!s.f.met)return owSay([['nar','La statue est tiède. Quelqu’un se tient derrière.']],()=>tHiyori());
+ if(s.st===10&&s.f.met&&!s.f.statue)return owStatue();
+ if(s.f.statue)return owSay([['nar','La statue d’Hiyori brille doucement. C’est un point de téléportation.']]);
+ if(s.f.eyes)return owSay([['nar','Les yeux de pierre sont ouverts.']]);
+ owSay([['nar','Hiyori, kami de l’aube d’Asagiri. Ses yeux de pierre sont fermés.']])}
+function tHiyori(){const s=owS();if(s.f.met)return owStatue();owSay([['hiyori','… Vous avez sonné les cloches. Après cent ans de silence.'],['asahi','Vous êtes… Hiyori ?'],['hiyori','Ce qu’il en reste. On m’a fait dormir. Votre lumière m’a réveillée.'],['nar','Hiyori danse. Ses pieds ne touchent pas le sol. Là où elle passe, la brume se lève.'],['hiyori','Prenez ceci. Le Cœur d’Aube. Il tire vers les statues des kami : les miennes, et celles de mes sœurs et frères.'],()=>{s.f.met=1;owItem('coeur',1,'Cœur d’Aube');owPage('coeur')},['hiyori','Touchez ma statue avec. Elle vous montrera la région.'],['hiyori','Puis partez au nord. La Forêt attend. Et moi, je dois garder ce village, maintenant.']],()=>owStatue())}
+function owStatue(){const s=owS();owSay([['nar','Tu poses le Cœur d’Aube contre la statue. Une onde dorée part sur tout Asagiri.'],()=>{s.f.statue=1;s.tp.sanct=1;s.vis='all';svSave();try{sfx.sup()}catch(e){}banner('Carte d’Asagiri révélée',MOB?'Bouton Carte : téléportation':'Tab : carte et téléportation',2.6)},['nar','Les statues des kami révèlent la région et deviennent des points de téléportation. Il y a aussi des téléporteurs ordinaires : touche-les pour les activer.'],()=>owStep(11)])}
+function tLisiere(){const s=owS();if(s.st<11)return owSay([['soldat','On ne passe pas. Ordre impérial : personne ne quitte le village avant le recensement complet.']]);}
+function owEnd(){const s=owS();if(s.f.end)return;s.f.end=1;svSave();owCine(['Asahi et Oboro quittent Asagiri.','Seuls.','Derrière eux, la cloche sonne une fois.','<b>Il reste 364 jours.</b>','<b>Fin du chapitre 1</b><br><small>Les cloches d’Asagiri</small>','<small>Chapitre 2 : la Forêt · bientôt</small>'],()=>{owStep(12);owOfu(10,'Chapitre 1 terminé');OW.p.y=14*OWT;owSave()})}
+function tMamie(){const s=owS();
+ if(!s.q.encens){s.q.encens=1;svSave();owObj();owShiro();return owSay([['mamie','Mon petit, tu n’aurais pas vu ma boîte à encens ? Mon mari l’avait cachée près de la cascade, il y a longtemps.'],['mamie','Il disait qu’il y avait une fente, derrière l’eau.']])}
+ if(s.q.encens===1&&s.it.boite)return owSay([['mamie','Ma boîte ! Ouvre-la, va. Moi, je n’ai jamais su lire ce qu’il y a dedans.'],['nar','Sous le couvercle, une carte du monde. Une écriture fine, penchée. Signée d’un seul trait : « K. »'],['oboro','Ce n’est pas l’écriture de son mari.'],()=>{s.q.encens=2;owPage('encens');owOfu(2,'La boîte à encens')}]);
+ if(s.q.encens===1)return owSay([['mamie','Derrière la cascade, il disait. Une fente dans la roche.']]);
+ owSay([['mamie','Que les kami vous gardent.']])}
+function tBoite(){const g=OW.e.find(e=>e.k==='shirotae'&&!e.dead);if(g)return owSay([['nar','Une étoffe blanche immense flotte devant la boîte.']]);owSay([['nar','Une petite boîte laquée, couverte de poussière.']],()=>{owItem('boite',1,'Boîte à encens');owObj()})}
+function tDanse(){const s=owS();if(owTod()!==4)return owSay([['nar','Une pierre lisse, polie par des pas. Rien ne se passe. Peut-être à une autre heure ?']]);owLore('danse',[['nar','L’aube filtre par une fente du plafond. Tes pieds trouvent les traces tout seuls.'],['nar','Tu danses. Oboro te regarde sans rien dire. Puis il danse aussi.']])}
+function tEpouv(){if(owTod()<2)return owSay([['nar','Un épouvantail. Il te regarde, non ?']]);owLore('epouvantail',[['nar','L’épouvantail tourne la tête vers vous.'],['nar','« On nous dit quand mordre. »'],['oboro','… Tu as entendu ?'],['asahi','Rien entendu. On s’en va.']])}
+function tEnfant(){const s=owS();if(s.q.enfant===2)return owSay([['enfant','Les ombres sont parties ! Vous êtes trop forts !']]);if(s.st<3)return owSay([['enfant','Il y a des ombres dans la brume, mais personne me croit.']]);owSay([['enfant','Les ombres ! Elles reviennent dans ma rizière, encore et encore !'],['asahi','On s’en occupe. Reste derrière nous.']],()=>{s.q.enfant=1;const w=[[['tsuyudama',9,43],['kirikage',14,44],['tsuyudama',6,45]],[['kirikage',8,46],['asamoya',13,46],['tsuyudama',10,40],['kirikage',5,43]],[['asamoya',7,44],['asamoya',13,43],['tsuyudama',11,46],['kirikage',9,40],['kirikage',5,46]]];let i=0;const nx=()=>{if(i>=w.length){s.q.enfant=2;svSave();owOfu(3,'L’enfant des rizières');owObj();return}banner('Vague '+(i+1)+' / 3','',1);owWave(w[i++],nx)};nx()})}
+function tBucheron(){const s=owS();if(s.q.soleils===2)return owSay([['bucheron','Les soleils pâles sont partis. Je peux couper mes bambous.']]);if(s.q.soleils===4)return owSay([['bucheron','Trop tard, la nuit les a avalés. Ils reviendront.']]);if(s.st>=8)return owSay([['bucheron','La nuit tombe, je rentre.']]);owSay([['bucheron','Des soleils pâles flottent entre les bambous. Ils brûlent sans chaleur.'],['bucheron','Il faut les chasser avant l’Ōmagatoki, l’heure du crépuscule. Après, ce sera trop tard.']],()=>{s.q.soleils=1;owWave([['usuhi',57,13],['usuhi',61,12],['usuhi',58,17],['usuhi',62,18],['kurohi',60,16]],()=>{if(s.q.soleils===1){s.q.soleils=2;svSave();owOfu(3,'Les soleils pâles de la lisière');owObj()}})})}
+const OWCT=[['tisserande','L’Empereur a levé la main, et le soleil est revenu. C’est tout. Pourquoi chercher plus loin ?'],['algue','Ma grand-mère disait qu’il avait « bu » la nuit. Pas chassée : bue. Elle avait de drôles d’idées.'],['conteur','Moi, on m’a dit que le soleil n’est jamais revenu. Qu’on regarde autre chose, depuis.']];
+function tConte(i){const s=owS();s.f['c'+i]=1;svSave();owSay([[OWCT[i][0],OWCT[i][1]]],()=>{if([0,1,2].every(k=>s.f['c'+k])&&!s.pg.includes('contes')){owSay([['asahi','Trois versions du même conte.'],['oboro','Et aucune n’est la même.']],()=>owPage('contes'))}})}
+function tRegistre(){owLore('registre',[['nar','Le registre des naissances d’Asagiri, ouvert sur le comptoir.'],['nar','Au jour de l’éclipse, deux naissances : « Asahi, au sanctuaire. » « Un enfant sans nom, au marais. »'],['oboro','C’est moi.'],['nar','La ligne d’en dessous a été grattée au couteau.']])}
+function owLore(id,lines){const s=owS();owSay(lines,()=>owPage(id))}
+function owWarp(x,y,txt){owCine([txt],()=>{OW.p.x=x;OW.p.y=y;OW.e=OW.e.filter(e=>e.q);owSave()},{clear:0})}
+function owObj(){const s=owS();if(!s)return;const st=s.st;const T={1:'Accueille le visiteur au pied des marches',2:'Descends au village : le recensement impérial',3:'Fais réparer le battant de la cloche à la forge',4:'Accroche le battant à la grande cloche du sanctuaire',5:'Un marchand est arrivé : va voir son étal',6:'Offrandes : riz, poisson salé, encens, puis l’autel',7:'Lanternes sur l’eau : allume les 3 lanternes du port',8:'La fête du crépuscule : monte au sanctuaire',9:'Affronte Hōzuki sur les marches du sanctuaire',10:'L’aube : approche-toi de la statue d’Hiyori',11:s.f.hyoBye&&s.f.lame?'Quitte Asagiri par la lisière des bambous (nord)':'Dis au revoir à Hyō et à Hagane, puis pars au nord',12:'Chapitre 1 terminé · explore Asagiri librement'};
+ const e=$('owo');if(!e)return;let side='';const qs=[];if(s.q.brume===1||s.q.brume===2)qs.push('La brume des rizières');if(s.q.kappa===1)qs.push('Le kappa du ponton');if(s.q.encens===1)qs.push('La boîte à encens');if(s.q.defi===1)qs.push('Le défi de Hagane');if(qs.length)side='<i>'+qs.join(' · ')+'</i>';
+ e.innerHTML='<small>Chapitre 1 · Les cloches d’Asagiri</small>'+(T[st]||'')+side}
+function owTarget(){const s=owS(),st=s.st,o=id=>{const q=owOb(id);return q?[q.px,q.py]:null};
+ if(st===1)return o('oboro');if(st===2)return o('off');if(st===3)return o('hagane');if(st===4)return o('cloche');if(st===5)return o('hyo');
+ if(st===6){if(!s.it.riz)return o('paysanne');if(!s.it.poisson)return o('pecheur');return o('autel')}
+ if(st===7){for(let i=0;i<3;i++)if(!s.f['l'+i])return o('lant'+i)}
+ if(st===8)return owP(40,16);if(st===9)return o('hozuki');if(st===10)return o('statue');
+ if(st===11){if(!s.f.hyoBye)return o('hyo');if(!s.f.lame)return o('hagane');return owP(64.5,1)}return null}
+
+/* --- vagues de combat scriptées --- */
+function owWave(list,cb){const L=list.map(([k,tx,ty])=>{const e=owSpawn(k,tx*OWT+8,ty*OWT+8,1);e.q=1;e.ag=1;return e});OW.wave={list:L,cb}}
+function owSpawn(k,x,y,q){const K=KG[k];const e={k,x,y,hp:K.hp,max:K.hp,r:K.r,t:Math.random()*5,fl:0,wa:Math.random()*6.28,st:0,cd:1+Math.random(),q:!!q,ag:0,vis:1,sp:0};OW.e.push(e);owPuff(x,y,K.c,8,40,.4);return e}
+
+/* --- combats avec le moteur (boss) --- */
+function owHozDef(){const ci=BOSSES.findIndex(b=>b.id==='chochin');return Object.assign({},BOSSES[ci],{id:'hozuki',n:'Hōzuki',jp:'鬼灯',hp:1250,r:11,spd:62,cd:.95,col:'#ff9a3a',d:'Prêtre des lanternes, ami de l’Empereur. On lui a promis un bout de paradis.',p2:'Hōzuki brise la lanterne rouge : un spectre enchaîné en sort.',floor:['#3a3440','#332d3a'],atk1:['lanternRain','wickSpin','flameBurst','packCall'],atk2:['lanternRain','handGrab','wrap','flameBurst','radiantRing','packCall']})}
+MECH.hozuki=['Chaînes d’âme','Phase 2 : ses chaînes t’immobilisent. Shift pour changer de héros, et vise les chaînes, pas le prêtre'];
+BPROF.hozuki=['Asagiri, chapitre 1','Lanternes, chaînes d’âme puis prière aveuglante','Les chaînes brisées le blessent','Éloigne-toi quand il prie'];
+LORE.hozuki='Prêtre des lanternes, ami de l’Empereur. On lui avait promis un bout de paradis.';
+ART.hozuki={w:21,h:25,c:[10,14],p:{B:'#1a1a24',F:'#f0dcc4',m:'#8a4a4a',W:'#f4f0e8',w:'#c8c0b4',R:'#c8303a',L:'#ff9a3a',Y:'#ffe8a0',S:'#6a4a2a'},r:["........KKK..........",".......KBBBK.........","......KBBBBBK........","......KBBBBBK.....S..",".....KBBBBBBBK..KKKK.",".....KFFFFFFFK.KLLLLK",".....KFKKFKKFK.KLYYLK",".....KFFFFFFFK.KLYYLK","......KFFmFFK..KLLLLK",".......KFFFK....KKKK.","....KKWWWWWWWKK..KS..","...KWWRRWWWRRWWK..S..","..KWWWRRWWWRRWWWK.S..","..KWWWWWWWWWWWWWKFS..","..KWWWWWWRWWWWWWK.S..","..KWWWWWWRWWWWWWK.S..","..KWWWWWRRRWWWWWK.S..","..KWWWWWWRWWWWWWK.S..",".KWWWWWWWRWWWWWWWKS..",".KWWwWWWWRWWWWwWWKS..",".KWWwWWWWRWWWWwWWKS..",".KWWwWWWWRWWWWwWWKS..",".KRRRRRRRRRRRRRRRKS..","...KKK.......KKK..S..","..................S.."]};
+const OWART={};function owArt(id){if(OWART[id])return OWART[id];const A=ART[id];if(!A)return null;const c=document.createElement('canvas');c.width=A.w;c.height=A.h;const g=c.getContext('2d');A.r.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.')return;g.fillStyle=ch==='K'?'#141018':A.p[ch]||'#f0f';g.fillRect(x,y,1,1)}));return OWART[id]=c}
+{const _ti=tagIdx;tagIdx=function(){if(G.mode==='ow'&&G.owTag!=null)return G.owTag;return _ti.apply(this,arguments)}}
+function owFight(kind){const s=owS();owSave();OW.fk=kind;G.owPrev={hero:G.hero,pm:G.pm};const a=OW.p.h;G.hero=a;G.owTag=s.duo?(a===0?3:0):null;
+ G.mode='ow';G.pm='ow';G.coop=0;Q=null;G.rules=null;G.replay=false;G.seed=Math.random()*2147483647|0;G.stage=0;G.bl={};G.blN=0;G.phxUsed=0;G.log=[];G.monRun=0;G.rr=0;G.chrono=0;G.elite=0;G.retry=false;P=null;TG=null;G.wk=null;
+ if(kind==='hozuki'){G.mirDefs=[owHozDef()];G.run=[-1]}else{G.mirDefs=null;G.run=[BOSSES.findIndex(b=>b.id===kind)]}
+ $('ow').classList.remove('on');M.down=false;fight();if(kind==='hozuki'){try{music(BOSSES.findIndex(b=>b.id==='chochin'))}catch(e){}}}
+function owFightEnd(win){const s=owS();G.scr='ow';try{music(-1)}catch(e){}if(G.owPrev){G.hero=G.owPrev.hero;G.pm=G.owPrev.pm}G.owTag=null;G.mirDefs=null;TG=null;try{tagHud()}catch(e){}M.down=false;owShow();bb=[];ents=[];
+ const k=OW.fk;OW.fk=null;
+ if(win){try{xpAdd(40)}catch(e){}if(k==='hozuki'){owOfu(5,'Hōzuki vaincu');owAfterBoss()}else if(k==='kappa'){s.q.kappa=2;svSave();owOfu(3,'Le kappa du ponton');owObj();owSay([['nar','Le kappa replonge sans demander son reste. Les filets flottent près du ponton.'],['oboro','On les rapporte au pêcheur.']])}}
+ else{owSay([['nar',k==='hozuki'?'Les lanternes de Hōzuki vous repoussent au bas des marches.':'Le kappa vous a jetés à l’eau.'],['asahi','On recommence. Quand tu veux.']])}
+ owSave()}
+{const _sc=stageClear;stageClear=function(){if(G.mode==='ow'){owFightEnd(true);return}return _sc.apply(this,arguments)}}
+{const _lo=lose;lose=function(){if(G.mode==='ow'){if(G.scr!=='fight'||G.owKO)return;G.owKO=1;setTimeout(()=>{G.owKO=0;if(G.scr==='fight'||G.scr==='pause')owFightEnd(false)},900);try{sfx.lose()}catch(e){}return}return _lo.apply(this,arguments)}}
+{const _qr=quitRun;quitRun=function(){if(G.mode==='ow'&&OW.fk){$('qconf').style.display='none';G.scr='fight';owFightEnd(false);return}return _qr.apply(this,arguments)}}
+/* mécaniques spéciales de Hōzuki : chaînes d’âme (phase 2) et prière aveuglante (phase 3) */
+function hozTick(dt){const z=B.hz||(B.hz={chT:5,an:[],p3:0,prT:7,pray:0,fl:0,last:B.hp,shout:0});
+ if(B.hp<z.last&&z.p3){B.hp=Math.max(1,B.hp-(z.last-B.hp)*.35)}z.last=B.hp;z.fl=Math.max(0,z.fl-dt);
+ if(B.phase>1){z.chT-=dt;if(z.chT<=0&&!z.an.length){z.chT=12;z.rt=P;for(let i=0;i<2;i++)z.an.push({x:BD.x0+30+Math.random()*(BD.x1-BD.x0-60),y:BD.y0+20+Math.random()*(BD.y1-BD.y0-40),hp:55});banner('Chaînes d’âme !',MOB?'⇄ pour libérer · vise les chaînes':'Shift pour libérer · vise les chaînes',1.6);if(!z.shout){z.shout=1;setTimeout(()=>banner('Hyō : « Les chaînes, pas le prêtre ! »','',1.6),1700)}}
+  if(z.an.length&&P===z.rt&&P.hp>0)P.root=Math.max(P.root||0,.2);
+  for(const a of z.an)for(const b of hb){if(b.life>0&&Math.hypot(b.x-a.x,b.y-a.y)<9){a.hp-=b.dmg||5;b.life=0;try{puff(a.x,a.y,'#8a7aff',4,40,.3)}catch(e){}if(a.hp<=0){try{hitBoss(Math.round(B.max*.05));puff(a.x,a.y,'#c8b8ff',20,90,.5);sfx.boom()}catch(e){}B.stun=Math.max(B.stun||0,1.2);addNum(B,'Chaîne brisée !','#c8b8ff')}}}
+  z.an=z.an.filter(a=>a.hp>0);if(!z.an.length)z.rt=null}
+ if(B.phase>1&&!z.p3&&B.hp<B.max*.3){z.p3=1;B.d=Object.assign({},B.d,{spd:B.d.spd*1.35,cd:B.d.cd*.75});banner('Hōzuki absorbe la lumière volée','Il vieillit : plus rapide, mais fragile',2)}
+ if(z.p3){if(z.pray>0){z.pray-=dt;if(z.pray<=0){const d=Math.hypot(P.x-B.x,P.y-B.y);z.fl=1.1;try{sfx.boom()}catch(e){}if(d<150&&P.hp>0&&!(P.inv>0)){try{hurt(14)}catch(e){}P.stun=Math.max(P.stun||0,.6)}}}else{z.prT-=dt;if(z.prT<=0){z.prT=9;z.pray=1.5;banner('Prière aveuglante','Éloigne-toi !',1.2)}}}}
+function hozDraw(){const z=B&&B.hz;if(!z)return;X.save();X.setTransform(1,0,0,1,0,0);
+ if(B.phase===1&&!B.dead)for(let i=0;i<4;i++){const a=G.t*1.6+i*1.571,x=B.x+Math.cos(a)*26,y=B.y-6+Math.sin(a)*18;rc(x-2,y-3,5,6,'#2a1a10');rc(x-1,y-2,3,4,'#ff9a3a');rc(x,y-1,1,2,'#ffe8a0')}
+ for(const a of z.an){if(z.rt){X.globalAlpha=.6;const n=10;for(let i=0;i<=n;i++){const k=i/n;rc(a.x+(z.rt.x-a.x)*k-1,a.y+(z.rt.y-6-a.y)*k-1,2,2,i%2?'#8a7aff':'#d8d0ff')}X.globalAlpha=1}rc(a.x-5,a.y-5,10,10,'#1a1030');rc(a.x-4,a.y-4,8,8,'#6a5ad8');rc(a.x-2,a.y-2,4,4,'#d8d0ff');rc(a.x-6,a.y-9,12,2,'#000');rc(a.x-6,a.y-9,12*Math.max(0,a.hp/55),2,'#c8b8ff')}
+ if(z.pray>0){const k=1-z.pray/1.5;X.globalAlpha=.25+.25*k;ringPx(B.x,B.y-6,150,'#fff8d0',1);X.globalAlpha=k*.35;ell(B.x,B.y-6,20+k*20,20+k*20,'#fff8d0');X.globalAlpha=1}
+ if(z.fl>0){X.globalAlpha=Math.min(1,z.fl);X.fillStyle='#fffbe8';X.fillRect(0,0,W,H);X.globalAlpha=1}
+ X.restore()}
+{const asCh=f=>function(){if(B&&B.d&&B.d.id==='hozuki'){const d=B.d;B.d=Object.assign({},d,{id:'chochin'});try{return f.apply(this,arguments)}finally{B.d=d}}return f.apply(this,arguments)};buildVig=asCh(buildVig);buildBg=asCh(buildBg)}
+{const _dba=drawBossArt;drawBossArt=function(b,x,y,flash,alpha){if(b&&b.d&&b.d.id==='hozuki'){X.globalAlpha=alpha==null?1:alpha;drawArt(ART.hozuki,b,x,y+Math.round(Math.sin((b.anim||0)*3)),flash);X.globalAlpha=1;return}return _dba.apply(this,arguments)}}
+{const _up=upd;upd=function(dt){_up.apply(this,arguments);if(G.mode==='ow'&&B&&B.d&&B.d.id==='hozuki'&&!B.dead&&P)try{hozTick(dt)}catch(e){console.error(e)}}}
+{const _hd=hud;hud=function(){if(G.mode==='ow'&&B&&B.d&&B.d.id==='hozuki')try{hozDraw()}catch(e){}return _hd.apply(this,arguments)}}
+
+/* --- défi de Hagane (parade) --- */
+function owDefiStart(){OW.defi={n:0,ok:0,t:1,bl:[]};banner('Défi de Hagane','Pare 5 lames sur 6',1.6)}
+function owDefiTick(dt){const d=OW.defi,p=OW.p,hg=owOb('hagane');d.t-=dt;if(d.t<=0&&d.n<6){d.n++;d.t=1.6;const a=Math.atan2(p.y-6-(hg.py-8),p.x-hg.px);d.bl.push({x:hg.px,y:hg.py-8,vx:Math.cos(a)*90,vy:Math.sin(a)*90,a,life:4})}
+ for(const b of d.bl){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(!b.par&&Math.hypot(b.x-p.x,b.y-p.y+6)<6){b.life=0;owHurt(6,1);addOwNum(p.x,p.y-20,'Raté','#ff6a6a')}}
+ d.bl=d.bl.filter(b=>b.life>0);
+ if(d.n>=6&&!d.bl.length){const ok=d.ok>=5;OW.defi=null;if(ok){owS().q.defi=2;svSave();owOfu(2,'Le défi de Hagane');owObj();owSay([['hagane','Pas mal ! Cinq sur six, au moins. Tu renvoies le métal comme si tu l’entendais.'],['asahi','C’est le son. Il change juste avant l’impact.']])}else owSay([['hagane',d.ok+' sur 6. Écoute le métal, pas tes yeux. Reviens quand tu veux.']])}}
+function owParry(){const d=OW.defi;if(!d)return;const p=OW.p;let hit=0;for(const b of d.bl){const dd=Math.hypot(b.x-p.x,b.y-p.y+6);if(!b.par&&dd<26){b.par=1;b.vx*=-1.4;b.vy*=-1.4;d.ok++;hit=1;addOwNum(p.x,p.y-20,'Parade !','#ffd84a');try{bp(1400,.06,'square',.08,2200)}catch(e){}owPuff(b.x,b.y,'#ffd84a',8,60,.3);break}}if(!hit)try{bp(200,.05,'square',.04)}catch(e){}}
+
+/* --- clochettes muettes (mini-jeu sonore) --- */
+const OWBF=[523.25,659.25,783.99,880];
+function owBellSnd(f,d){try{bp(f,d||1.2,'sine',.16);bp(f*2.76,(d||1.2)*.5,'sine',.04);bp(f*5.4,(d||1.2)*.2,'sine',.02)}catch(e){}}
+function owBellHit(i){const s=owS(),b=OW.bell;owBellSnd(OWBF[i]);owPuff(owOb('bell'+i).px,owOb('bell'+i).py-10,'#ffd84a',6,40,.3);
+ if(s.pg.includes('cloches'))return;
+ if(!b){OW.bell={seq:Array.from({length:5},()=>Math.random()*4|0),i:0,play:1};setTimeout(()=>owBellPlay(),500);owSay([['nar','La clochette tinte. Les trois autres répondent, toutes seules, une courte mélodie.'],['nar','Rejoue la mélodie en frappant les clochettes dans l’ordre.']]);return}
+ if(b.play)return;if(b.seq[b.i]===i){b.i++;if(b.i>=b.seq.length){OW.bell=null;setTimeout(()=>{OWBF.forEach((f,k)=>setTimeout(()=>owBellSnd(f,1.5),k*120))},400);owLore('cloches',[['nar','Les quatre clochettes sonnent ensemble. Pour la première fois depuis cent ans.'],['oboro','… C’était beau.']]);s.q.cloches=2}}
+ else{b.i=0;b.play=1;addOwNum(OW.p.x,OW.p.y-20,'Faux !','#ff6a6a');setTimeout(()=>owBellPlay(),900)}}
+function owBellPlay(){const b=OW.bell;if(!b)return;b.play=1;b.seq.forEach((k,j)=>setTimeout(()=>{if(OW.bell!==b)return;owBellSnd(OWBF[k],.9);const o=owOb('bell'+k);if(o)owPuff(o.px,o.py-10,'#ffd84a',6,40,.3);if(j===b.seq.length-1)setTimeout(()=>{b.play=0},500)},j*650))}
+
+/* --- joueur --- */
+function owHurt(d,soft){const p=OW.p,s=owS();if(p.inv>0||p.dash>0)return;s.hp[p.h]=Math.max(0,s.hp[p.h]-d);p.inv=soft?.3:.8;p.calm=0;try{sfx.hurt()}catch(e){}addOwNum(p.x,p.y-16,'-'+d,'#ff6a6a');OW.shake=.15;
+ if(s.hp[p.h]<=0){const o=p.h===0?3:0;if(s.duo&&s.hp[o]>0){owSwap(1);banner('Relais !',HEROES[o].n+' prend la place',1.2)}else owKO()}}
+function owKO(){const s=owS();OW.cen=0;OW.e=OW.e.filter(e=>!e.q);if(OW.wave){OW.wave=null}OW.defi=null;owCine(['Asahi et Oboro s’effondrent…','… et se réveillent près du dernier point de téléportation.'],()=>{const t=OWTP[s.lt]||OWTP.port;const[x,y]=owP(t.x,t.y);OW.p.x=x;OW.p.y=y;s.hp={0:HEROES[0].hp,3:HEROES[3].hp};owObj();owSave();owShiro();if(s.q.enfant===1)s.q.enfant=0;if(s.q.soleils===1)s.q.soleils=0;if(s.q.brume===2||s.q.brume===1)s.q.brume=1;svSave()})}
+function owSwap(force){const s=owS(),p=OW.p;if(!s.duo)return;if(!force&&p.swT>0)return;const o=p.h===0?3:0;if(!force&&s.hp[o]<=0)return;p.h=o;p.swT=.8;owPuff(p.x,p.y-6,HEROES[o].c,16,80,.4);try{sfx.skill()}catch(e){}owHud(1)}
+function owShoot(a){const p=OW.p,h=HEROES[p.h];if(p.cd>0)return;p.cd=p.h===3?.22:.28;const sp=200;OW.sh.push({x:p.x+Math.cos(a)*6,y:p.y-7+Math.sin(a)*6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.7,dmg:p.h===3?10:13,c:p.h===3?'#7ab8ff':'#ffb52e'});try{sfx.shot()}catch(e){}p.face=Math.cos(a)<0?1:0}
+function owMove(dx,dy){const p=OW.p,r=4;const ok=(x,y)=>!owSolid(x-r,y-3)&&!owSolid(x+r,y-3)&&!owSolid(x-r,y+1)&&!owSolid(x+r,y+1)&&!OWO.some(o=>o.sol&&(!o.cond||o.cond())&&Math.abs(o.px-x)<9&&Math.abs(o.py-y)<6);
+ if(dx&&ok(p.x+dx,p.y))p.x+=dx;if(dy&&ok(p.x,p.y+dy))p.y+=dy}
+function owUpd(dt){const p=OW.p,s=owS();OW.t+=dt;p.inv=Math.max(0,p.inv-dt);p.cd=Math.max(0,p.cd-dt);p.swT=Math.max(0,p.swT-dt);p.dcd=Math.max(0,p.dcd-dt);OW.shake=Math.max(0,(OW.shake||0)-dt);
+ owDlgTick(dt);if(OW.cine)OW.cine.t+=dt;
+ for(const f of OW.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt}OW.fx=OW.fx.filter(f=>f.life>0);for(const n of OW.nums){n.y-=14*dt;n.life-=dt}OW.nums=OW.nums.filter(n=>n.life>0);
+ if(owBusy())return;
+ // déplacement
+ let[mx,my]=inpMove({pl:1});const mg=Math.hypot(mx,my);if(mg>1){mx/=mg;my/=mg}
+ let sp=HEROES[p.h].spd*1.05;if(owTile(p.x,p.y)==='Z')sp*=.75;
+ if(p.dash>0){p.dash-=dt;owMove(p.dvx*dt,0);owMove(0,p.dvy*dt);if(Math.random()<.6)OW.fx.push({x:p.x,y:p.y-6,vx:0,vy:0,life:.25,c:HEROES[p.h].c,s:2})}
+ else{owMove(mx*sp*dt,0);owMove(0,my*sp*dt)}
+ p.moving=mg>.1;if(p.moving){p.walk+=dt;if(Math.abs(mx)>.2)p.face=mx<0?1:0;p.last=[mx,my]}
+ // tir
+ let aim=null;if(MOB&&TC.aim&&Math.hypot(TC.ax,TC.ay)>.2)aim=Math.atan2(TC.ay,TC.ax);else if(!MOB&&M.down&&!OW.mUI)aim=Math.atan2(M.y-(p.y-7-OW.cy),M.x-(p.x-OW.cx));
+ if(MOB&&aim==null&&SV.opt.taim===1){let best=null,bd=130;for(const e of OW.e){if(KG[e.k].pas)continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=e}}if(best)aim=Math.atan2(best.y-(p.y-7),best.x-p.x)}
+ if(aim!=null)owShoot(aim);
+ // régénération hors combat
+ p.calm=(p.calm||0)+dt;if(p.calm>4){for(const h of [0,3]){const mx_=HEROES[h].hp;if(s.hp[h]<mx_&&s.hp[h]>0)s.hp[h]=Math.min(mx_,s.hp[h]+6*dt)}}
+ // tirs
+ for(const b of OW.sh){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(owSolid(b.x,b.y+4)&&owTile(b.x,b.y+4)!=='w'&&owTile(b.x,b.y+4)!=='W')b.life=0;
+  for(const e of OW.e){if(e.dead||b.life<=0)continue;if(Math.hypot(b.x-e.x,b.y-e.y)<e.r+3){if(e.k==='asamoya'&&!e.vis)continue;b.life=0;
+   if(e.k==='ogiri'&&!s.f.vannes){owPuff(b.x,b.y,'#dfe4f0',4,30,.3);if(!OW.hint.og){OW.hint.og=1;addOwNum(e.x,e.y-20,'Les tirs se perdent dans la brume','#dfe4f0')}continue}
+   e.hp-=b.dmg;e.fl=.12;e.ag=1;p.calm=0;try{sfx.hit()}catch(x){}addOwNum(e.x,e.y-e.r-4,''+b.dmg,'#fff');if(e.hp<=0)owKill(e)}}}
+ OW.sh=OW.sh.filter(b=>b.life>0);
+ for(const b of OW.eb){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(Math.hypot(b.x-p.x,b.y-(p.y-6))<b.r+4){b.life=0;owHurt(b.dmg)}}OW.eb=OW.eb.filter(b=>b.life>0);
+ for(const e of OW.e)if(!e.dead)owKg(e,dt);OW.e=OW.e.filter(e=>!e.dead);
+ for(const k of OW.pk){k.t=(k.t||0)+dt;if(Math.hypot(k.x-p.x,k.y-p.y)<12){k.got=1;if(k.k==='heal'){s.hp[p.h]=Math.min(HEROES[p.h].hp,s.hp[p.h]+20);addOwNum(p.x,p.y-18,'+20','#7aff8a')}else{owItem('eclat',1);addOwNum(p.x,p.y-18,'Éclat de lumière','#ffe08a')}try{sfx.skill()}catch(e){}}}OW.pk=OW.pk.filter(k=>!k.got&&k.t<20);
+ if(OW.wave){const w=OW.wave;if(w.list.every(e=>e.dead||e.hp<=0)){OW.wave=null;try{sfx.win()}catch(e){}if(w.cb)w.cb()}}
+ if(OW.defi)owDefiTick(dt);{const pb=document.querySelector('#owmb [data-a="parry"]');if(pb)pb.style.display=OW.defi?'':'none'}
+ owAmbient(dt);if(!owBusy())owTrig();
+ // proximité
+ let best=null,bd=22;for(const o of OWO){if(!o.talk||(o.cond&&!o.cond()))continue;const d=Math.hypot(o.px-p.x,o.py-p.y);if(d<bd){bd=d;best=o}}OW.near=best;
+ const k=$('owk');if(best){k.style.display='block';const sp_=best.spk&&OWSPK[best.spk];k.innerHTML=(MOB?'話 ':'<u>E</u> ')+(sp_?'Parler à '+sp_.n.replace(/^(Le|La|L’|Un) /,'')+(sp_.r?' <i>('+sp_.r+')</i>':''):best.lbl||'Examiner')}else k.style.display='none';
+ // téléporteurs (activation par proximité)
+ for(const o of OWO)if(o.tp&&!s.tp[o.tp]&&Math.hypot(o.px-p.x,o.py-p.y)<20){s.tp[o.tp]=1;s.lt=o.tp;svSave();banner('Téléporteur activé',OWTP[o.tp].n,1.6);try{sfx.sup()}catch(e){}}
+ for(const t in OWTP){if(!s.tp[t])continue;const[x,y]=owP(OWTP[t].x,OWTP[t].y);if(Math.hypot(x-p.x,y-p.y)<24)s.lt=t}
+ // brouillard de la carte
+ const cx=Math.floor(p.x/64),cy=Math.floor(p.y/64);if(s.vis!=='all'){const key=cx+'_'+cy+',';if(!s.vis.includes(','+key)&&!s.vis.startsWith(key)){s.vis+=(s.vis?'':',')+key}}
+ OW.svT+=dt;if(OW.svT>8){OW.svT=0;owSave()}
+ owHud()}
+function owTrig(){const s=owS(),p=OW.p;
+ if(s.st===2&&Math.hypot(p.x-owOb('off').px,p.y-owOb('off').py)<40&&!OW.wave)owCensus();
+ if(s.st===8&&p.y<17*OWT&&p.x>30*OWT&&p.x<50*OWT)owFestival();
+ if(s.st===11&&p.y<2*OWT&&p.x>63*OWT&&p.x<66.5*OWT){if(s.f.hyoBye&&s.f.lame)owEnd();else{p.y=2.5*OWT;owSay([['oboro','On ne dit pas au revoir ?'],['asahi','Hyō et Hagane. Après, on part.']])}}
+ if(s.st===10&&!s.f.met&&Math.hypot(p.x-owOb('statue').px,p.y-owOb('statue').py)<36)tHiyori();
+ if(p.y>58*OWT)p.y=58*OWT}
+function owKill(e){e.dead=1;const K=KG[e.k];owPuff(e.x,e.y,K.c,K.giant?40:14,K.giant?120:70,.6);try{K.giant?sfx.boom():sfx.hit()}catch(x){}
+ if(e.k==='hidamari'){for(let i=0;i<2;i++)OW.pk.push({x:e.x+rnd(-6,6),y:e.y+rnd(-4,4),k:'eclat'})}
+ else if(!K.pas&&Math.random()<.18)OW.pk.push({x:e.x,y:e.y,k:'heal'});
+ if(K.giant)banner(K.n+' vaincu','Kegare géant',1.4)}
+function owKg(e,dt){const K=KG[e.k],p=OW.p,dx=p.x-e.x,dy=(p.y-6)-e.y,d=Math.hypot(dx,dy)||1;e.t+=dt;e.fl=Math.max(0,e.fl-dt);e.cd-=dt;
+ const S_=owS();if(!S_.seen[e.k]&&Math.abs(dx)<W/2&&Math.abs(dy)<H/2){S_.seen[e.k]=1;svSave();toast('Bestiaire · '+K.n+' '+K.jp,K.pas?'Créature magique passive':K.giant?'Kegare géant':'Kegare')}
+ if(!e.q&&d>520){e.dead=1;return}
+ const go=(vx,vy)=>{const nx=e.x+vx*dt,ny=e.y+vy*dt;if(!owSolid(nx,e.y+4)||e.k==='akegarasu'||K.giant)e.x=nx;if(!owSolid(e.x,ny+4)||e.k==='akegarasu'||K.giant)e.y=ny};
+ const wander=()=>{if(Math.random()<dt*.5)e.wa+=rnd(-1.5,1.5);go(Math.cos(e.wa)*K.spd*.4,Math.sin(e.wa)*K.spd*.4)};
+ if(!e.ag&&!K.pas&&d<105)e.ag=1;const ag=e.ag&&d<260;if(e.ag&&d>300&&!e.q)e.ag=0;
+ const shoot=(a,sp,c,dmg)=>OW.eb.push({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:2,dmg:dmg||K.dmg||6,life:3,c:c||K.c});
+ const A=Math.atan2(dy,dx);
+ switch(e.k){
+  case 'kirikage':ag?go(dx/d*K.spd,dy/d*K.spd):wander();break;
+  case 'asamoya':e.vis=(e.t%4)<2.6;ag?go(dx/d*K.spd,dy/d*K.spd):wander();break;
+  case 'tsuyudama':{const hop=(e.t%1.2)<.45;if(ag){if(hop)go(dx/d*K.spd*2.2,dy/d*K.spd*2.2);if(e.cd<=0&&d<150){e.cd=2.6;for(const o of[-.3,0,.3])shoot(A+o,70)}}else if(hop)wander();break}
+  case 'usuhi':{if(ag){const ta=Math.atan2(e.y-(p.y-6),e.x-p.x)+dt*.9,tx=p.x+Math.cos(ta)*70,ty=p.y-6+Math.sin(ta)*70;go((tx-e.x)*2,(ty-e.y)*2);if(e.cd<=0){e.cd=2.2;shoot(A,95,'#fff8c0')}}else wander();break}
+  case 'akegarasu':{if(ag){if(e.st===0){const ta=e.t*2;go((p.x+Math.cos(ta)*60-e.x)*1.5,(p.y-30+Math.sin(ta)*20-e.y)*1.5);if(e.cd<=0){e.st=1;e.cd=.6;e.dx=dx/d;e.dy=dy/d}}else{go(e.dx*170,e.dy*170);if(e.cd<=0){e.st=0;e.cd=2}}}else wander();break}
+  case 'ogiri':{if(ag){go(dx/d*K.spd,dy/d*K.spd);if(e.cd<=0){e.cd=3.2;for(let i=0;i<10;i++)shoot(i*.628+e.t,55,'#dfe4f0',10)}e.sp=(e.sp||0)-dt;if(e.sp<=0&&OW.e.filter(q=>q.k==='kirikage'&&q.q).length<3){e.sp=6;const m=owSpawn('kirikage',e.x+rnd(-20,20),e.y+rnd(-10,10),1);m.ag=1;if(OW.wave)OW.wave.list.push(m)}}break}
+  case 'kurohi':{if(ag){go(dx/d*K.spd,dy/d*K.spd);if(e.cd<=0){e.cd=2.6;for(let i=0;i<12;i++)shoot(i*.5236+e.t*.5,60,'#6a3a6a',10)}}break}
+  case 'shirotae':{if(ag){if(e.st===0){go(dx/d*K.spd,dy/d*K.spd);if(e.cd<=0){e.st=1;e.cd=.55;e.dx=dx/d;e.dy=dy/d}}else{go(e.dx*160,e.dy*160);if(Math.random()<.5)OW.fx.push({x:e.x,y:e.y,vx:0,vy:0,life:.4,c:'#f4f4f8',s:3});if(e.cd<=0){e.st=0;e.cd=2.6}}}break}
+  case 'tsuyucho':{if(d<55){if(!e.al){e.al=1;addOwNum(e.x,e.y-10,'!','#8ff0ff');for(const q of OW.e)if(!KG[q.k].pas&&Math.hypot(q.x-e.x,q.y-e.y)<180)q.ag=1}go(-dx/d*K.spd,-dy/d*K.spd)}else wander();break}
+  case 'kirisagi':wander();break;
+  case 'hidamari':break}
+ if(!K.pas&&d<e.r+5&&!(e.k==='asamoya'&&!e.vis))owHurt(K.dmg)}
+function owAmbient(dt){const s=owS();if(s.st<3)return;const p=OW.p;const night=owTod()>=2;
+ for(let i=0;i<OWZ.length;i++){const z=OWZ[i],[x0,y0,w,h]=z.r,zx=(x0+w/2)*OWT,zy=(y0+h/2)*OWT;if(Math.hypot(zx-p.x,zy-p.y)>Math.max(w,h)*OWT*.7+260)continue;
+  OW.zt[i]=(OW.zt[i]||0)-dt;if(OW.zt[i]>0)continue;OW.zt[i]=3;
+  const mobs=OW.e.filter(e=>!e.q&&e.z===i&&!KG[e.k].pas).length,pas=OW.e.filter(e=>!e.q&&e.z===i&&KG[e.k].pas).length;
+  const want=Math.round(z.n*(night?1.5:1));
+  const pick=(L)=>{for(let t=0;t<12;t++){const x=(x0+Math.random()*w)*OWT,y=(y0+Math.random()*h)*OWT;if(!owSolid(x,y)&&!owSolid(x,y+4)&&Math.hypot(x-p.x,y-p.y)>150){const e=owSpawn(L[Math.random()*L.length|0],x,y,0);e.z=i;return}}};
+  if(mobs<want)pick(z.m);if(z.p&&pas<2)pick(z.p)}}
+
+/* --- dessin --- */
+function owPuff(x,y,c,n=10,sp=60,life=.5){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=sp*(.3+Math.random()*.7);OW.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:life*(.5+Math.random()*.5),c,s:2})}}
+function addOwNum(x,y,t,c){OW.nums.push({x,y,t,c,life:1})}
+function owDraw(){const p=OW.p,s=owS();X.setTransform(1,0,0,1,0,0);X.imageSmoothingEnabled=false;
+ const inCave=p.x>80*OWT;let cx=p.x-W/2,cy=p.y-H/2-6;if(inCave){cx=80*OWT;cy=clamp(cy,0,OWH*OWT-H)}else{cx=clamp(cx,0,80*OWT-W);cy=clamp(cy,0,OWH*OWT-H)}
+ if(OW.shake>0){cx+=rnd(-2,2);cy+=rnd(-2,2)}cx=Math.round(cx);cy=Math.round(cy);OW.cx=cx;OW.cy=cy;
+ X.fillStyle='#07060c';X.fillRect(0,0,W,H);X.drawImage(OW.img,cx,cy,W,H,0,0,W,H);
+ X.save();X.translate(-cx,-cy);
+ // eau animée
+ const t=OW.t;for(let ty=Math.max(0,Math.floor(cy/OWT));ty<=Math.min(OWH-1,Math.floor((cy+H)/OWT));ty++)for(let tx=Math.max(0,Math.floor(cx/OWT));tx<=Math.min(OWW-1,Math.floor((cx+W)/OWT));tx++){const c=OW.m[ty][tx];if(c==='W'||c==='w'){const k=(Math.sin(t*2+tx*1.3+ty*.7)+1)/2;X.fillStyle='rgba(220,240,255,'+(k*.25)+')';X.fillRect(tx*OWT+((tx*5+Math.floor(t*3))%10),ty*OWT+((ty*7)%12)+2,4,1)}}
+ // cascade
+ X.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<14;i++){const xx=7*OWT+((i*7)%46),yy=2*OWT+((t*90+i*37)%128);X.fillRect(xx,yy,1,5)}
+ // téléporteurs
+ for(const o of OWO){if(o.k!=='tp')continue;const on=s.tp[o.tp];ell(o.px,o.py,8,3,on?'#ffd84a55':'#8a8aa055');rc(o.px-3,o.py-16,6,14,'#2a2438');rc(o.px-2,o.py-15,4,12,on?'#ffd84a':'#7a7a90');if(on){X.globalAlpha=.5+.3*Math.sin(t*3);rc(o.px-1,o.py-22-Math.sin(t*2)*2,2,4,'#fff8c0');X.globalAlpha=1}}
+ // liste de dessin triée en y
+ const L=[];for(const o of OWO){if(o.cond&&!o.cond())continue;if(o.k==='tp'||o.k==='none')continue;L.push({y:o.py,f:()=>owDrawObj(o)})}
+ for(const e of OW.e)L.push({y:e.y+e.r,f:()=>owDrawKg(e)});
+ L.push({y:p.y,f:()=>owDrawP()});
+ L.sort((a,b)=>a.y-b.y);for(const q of L)q.f();
+ for(const k of OW.pk){const bob=Math.sin(k.t*5)*2;if(k.k==='heal'){rc(k.x-2,k.y-6+bob,5,5,'#1a3a1a');rc(k.x-1,k.y-5+bob,3,3,'#7aff8a')}else{rc(k.x-2,k.y-6+bob,4,4,'#ffe08a');rc(k.x-1,k.y-7+bob,2,6,'#fff8d0')}}
+ for(const b of OW.sh){rc(b.x-2,b.y-2,4,4,'#14101888');rc(b.x-1,b.y-1,3,3,b.c);rc(b.x,b.y,1,1,'#fff')}
+ for(const b of OW.eb){rc(b.x-2,b.y-2,5,5,'#14101888');rc(b.x-1,b.y-1,3,3,b.c)}
+ if(OW.defi)for(const b of OW.defi.bl){linePx(b.x,b.y,b.a+(b.par?Math.PI:0),8,2,b.par?'#ffd84a':'#e8e8f0')}
+ for(const f of OW.fx){X.globalAlpha=Math.min(1,f.life*3);rc(f.x,f.y,f.s||2,f.s||2,f.c);X.globalAlpha=1}
+ // marqueur d’objectif
+ const tg=owTarget();if(tg&&!OW.dlg){const[tx,ty]=tg,sx=tx-cx,sy=ty-cy;if(sx>8&&sx<W-8&&sy>20&&sy<H-4){const b=Math.sin(t*5)*2;tri(tx,ty-34+b,5,'#ffd84a',-1)}else{const a=Math.atan2(sy-H/2,sx-W/2),ex=clamp(W/2+Math.cos(a)*170,10,W-10),ey=clamp(H/2+Math.sin(a)*92,24,H-10);X.restore();X.save();X.fillStyle='#ffd84a';X.beginPath();X.moveTo(ex+Math.cos(a)*7,ey+Math.sin(a)*7);X.lineTo(ex+Math.cos(a+2.5)*6,ey+Math.sin(a+2.5)*6);X.lineTo(ex+Math.cos(a-2.5)*6,ey+Math.sin(a-2.5)*6);X.closePath();X.fill();X.translate(-cx,-cy)}}
+ X.restore();
+ owLight(cx,cy);
+ // nombres
+ X.font='7px DotGothic16,monospace';X.textAlign='center';for(const n of OW.nums){X.globalAlpha=Math.min(1,n.life*2);X.fillStyle='#000';X.fillText(n.t,n.x-cx+1,n.y-cy+1);X.fillStyle=n.c;X.fillText(n.t,n.x-cx,n.y-cy);X.globalAlpha=1}
+}
+function owDrawP(){const p=OW.p,h=HEROES[p.h];if(p.inv>0&&Math.floor(p.inv*20)%2&&p.dash<=0)return;ell(p.x,p.y,6,2,'#00000055');const f=p.moving&&Math.floor(p.walk*8)%2,bob=f?1:0;
+ if(h.spr)X.drawImage(h.spr[p.face|0][f?1:0],Math.round(p.x-7),Math.round(p.y-16-bob));
+ const s=owS();if(s.it.lanterne&&p.h===3){const g=.6+.3*Math.sin(OW.t*4);X.globalAlpha=g;rc(p.x+(p.face?-9:6),p.y-9,3,4,'#7ab8ff');X.globalAlpha=1}
+ if(s.f.parade&&s.st<10){X.globalAlpha=.4+.2*Math.sin(OW.t*3);for(let i=0;i<3;i++){const a=OW.t*2+i*2.09;rc(p.x+Math.cos(a)*9,p.y-8+Math.sin(a)*6,1,1,p.h===0?'#ffd84a':'#7ab8ff')}X.globalAlpha=1}}
+function owDrawObj(o){const t=OW.t,x=o.px,y=o.py;
+ if(o.spk&&o.k!=='hozuki'){const sp=OWSPK[o.spk];let spr=null;if(sp.hero!=null)spr=HEROES[sp.hero].spr;else if(sp.npc)spr=OWNPC[sp.npc].spr;if(o.k==='hiyori'){X.globalAlpha=.35+.15*Math.sin(t*3);ell(x,y-8,12,14,'#ffe8a0');X.globalAlpha=1}ell(x,y,6,2,'#00000055');const face=OW.p.x<x?1:0;if(spr)X.drawImage(spr[face][0],Math.round(x-7),Math.round(y-16-(o.k==='hiyori'?3+Math.sin(t*2)*2:0)));return}
+ switch(o.k){
+  case 'hozuki':{const c=owArt('hozuki');ell(x,y,9,3,'#00000066');if(c)X.drawImage(c,Math.round(x-10),Math.round(y-25));for(let i=0;i<4;i++){const a=t*1.6+i*1.571;rc(x+Math.cos(a)*18-1,y-12+Math.sin(a)*10-2,3,4,'#ff9a3a')}break}
+  case 'statue':{const s=owS();rc(x-8,y-2,16,4,'#5a5a64');rc(x-6,y-28,12,27,'#8a8a96');rc(x-4,y-34,8,8,'#9a9aa6');rc(x-5,y-36,10,3,'#7a7a86');rc(x-6,y-20,12,1,'#6a6a76');
+   if(s.f.eyes){rc(x-3,y-31,2,1,'#ffd84a');rc(x+1,y-31,2,1,'#ffd84a')}else{rc(x-3,y-31,2,1,'#5a5a66');rc(x+1,y-31,2,1,'#5a5a66')}
+   if(s.f.statue){X.globalAlpha=.3+.2*Math.sin(t*2);ell(x,y-18,14,22,'#ffd84a');X.globalAlpha=1}break}
+  case 'autel':{rc(x-9,y-8,18,8,'#5a3a2a');rc(x-10,y-9,20,2,'#8a5a3a');const s=owS();if(s.st>6){rc(x-1,y-14,2,5,'#d8c8a8');X.globalAlpha=.5;rc(x+Math.sin(t*2)*2,y-20,1,6,'#ffffff');X.globalAlpha=1}break}
+  case 'cloche':{rc(x-9,y-30,2,30,'#5a3a2a');rc(x+7,y-30,2,30,'#5a3a2a');rc(x-11,y-32,22,3,'#3a2a2a');rc(x-5,y-26,10,12,'#a87a3a');rc(x-6,y-16,12,2,'#c8984a');rc(x-1,y-14,2,3,owS().st>4?'#c8984a':'#5a4a3a');break}
+  case 'clochette':{const sw=Math.sin(t*2+o.bi)*1;rc(x-1,y-22,2,8,'#3a2a2a');rc(x-3+sw,y-14,6,6,'#c8a050');rc(x-1+sw,y-8,2,2,'#7a5a2a');break}
+  case 'vanne':{rc(x-6,y-14,12,14,'#6a5a4a');rc(x-5,y-13,10,8,owS().f.vannes?'#ffe8a0':'#8a7a5a');rc(x+5,y-10,2,6,'#3a3a3a');break}
+  case 'fresque':{rc(x-12,y-10,24,8,'#c8b898');rc(x-10,y-9,6,6,'#ffb52e');rc(x+4,y-9,6,6,'#9ab8ff');rc(x-1,y-9,2,2,'#7a6a5a');break}
+  case 'etal':{rc(x-10,y-14,22,4,'#c8303a');rc(x-10,y-14,22,1,'#ffd84a');rc(x-9,y-10,2,10,'#5a3a2a');rc(x+9,y-10,2,10,'#5a3a2a');rc(x-9,y-6,20,5,'#8a6a42');rc(x-6,y-9,3,3,'#ffb52e');rc(x,y-9,3,3,'#e8e0d0');rc(x+5,y-9,3,3,'#7ab8ff');break}
+  case 'registre':{rc(x-7,y-8,14,6,'#8a6a42');rc(x-5,y-10,10,3,'#f4ecd8');rc(x,y-10,1,3,'#8a7a6a');break}
+  case 'pierre':{ell(x,y-4,7,5,'#6a6a72');ell(x,y-5,6,4,'#8a8a92');rc(x-3,y-6,2,1,'#3a3a44');rc(x+1,y-6,2,1,'#3a3a44');break}
+  case 'epouv':{const tn=owTod()>=2?Math.sin(t)*1.5:0;rc(x-1,y-20,2,20,'#5a3a26');rc(x-8,y-16,16,2,'#5a3a26');rc(x-5,y-14,10,8,'#8a6a42');rc(x-4+tn,y-24,8,7,'#d8c070');rc(x-6,y-26,12,2,'#c8a860');break}
+  case 'remous':{for(let i=0;i<3;i++){const r=((t*8+i*6)%18);X.globalAlpha=1-r/18;ringPx(x,y-2,r,'#cfe8ff',1)}X.globalAlpha=1;rc(x-3,y-4,2,2,'#ffd84a');rc(x+1,y-4,2,2,'#ffd84a');break}
+  case 'boite':{rc(x-4,y-6,8,5,'#3a1a1a');rc(x-4,y-7,8,2,'#a8303a');rc(x-1,y-6,2,1,'#ffd84a');break}
+  case 'danse':{ell(x,y-2,10,4,'#6a6078');ell(x,y-3,9,3,owTod()===4?'#ffe8c0':'#8a80a0');break}
+  case 'lanterne':{const s=owS(),on=s.f['l'+o.li],b=Math.sin(t*2+o.li)*1;rc(x-3,y-6+b,6,6,'#2a1a10');rc(x-2,y-5+b,4,4,on?'#ffb84a':'#8a7a6a');if(on){X.globalAlpha=.3;ell(x,y-3+b,8,6,'#ffb84a');X.globalAlpha=1}break}}
+}
+function owDrawKg(e){const K=KG[e.k],t=OW.t+e.wa,x=e.x,y=e.y,fl=e.fl>0;const c=fl?'#ffffff':K.c;
+ const lit=e.k==='ogiri'&&owS().f.vannes;X.globalAlpha=e.k==='asamoya'&&!e.vis?.18:1;
+ switch(e.k){
+  case 'kirikage':{X.globalAlpha*=.85;ell(x,y+2,6,2,'#00000044');ell(x,y-4+Math.sin(t*3),6,7,'#9aa2b8');ell(x,y-5+Math.sin(t*3),5,6,c);ell(x-3,y+1,2,3,c);ell(x+3,y+2,2,2,c);rc(x-2,y-7,4,2,'#ffffff55');break}
+  case 'asamoya':{for(let i=0;i<3;i++)ell(x+Math.sin(t*2+i)*3,y-6+i*3,6-i,4,c);rc(x-1,y-9,3,1,'#ffffff66');break}
+  case 'tsuyudama':{const h=Math.abs(Math.sin(t*2.6))*4;ell(x,y+2,5,2,'#00000044');ell(x,y-3-h,5,5,'#3a7aa8');ell(x,y-4-h,4,4,c);rc(x-2,y-6-h,2,2,'#ffffff');break}
+  case 'usuhi':{for(let i=0;i<8;i++){const a=t+i*.785;rc(x+Math.cos(a)*8,y-6+Math.sin(a)*8,1,1,'#fff8c0')}ell(x,y-6,6,6,'#c8c090');ell(x,y-6,5,5,c);break}
+  case 'akegarasu':{const w=Math.sin(t*12)*3;ell(x,y+4,4,1,'#00000033');rc(x-2,y-6,5,4,c);rc(x-7,y-7-w,5,2,c);rc(x+3,y-7-w,5,2,c);rc(x-7,y-7-w,5,1,'#ffd84a');rc(x+3,y-7-w,5,1,'#ffd84a');rc(x+3,y-5,2,1,'#3a3a4a');break}
+  case 'ogiri':{X.globalAlpha=lit?.95:.7;for(let i=0;i<6;i++)ell(x+Math.sin(t+i)*8,y-12+Math.cos(t*1.3+i)*5,14-i,9,fl?'#fff':lit?'#ffe8a0':'#dfe4f0');if(lit){X.globalAlpha=.4;ringPx(x,y-12,20,'#ffd84a',1)}break}
+  case 'kurohi':{X.globalAlpha=.4;ell(x,y-12,18,18,'#6a2a6a');X.globalAlpha=1;ell(x,y-12,13,13,'#140a14');ell(x,y-12,11,11,fl?'#fff':c);for(let i=0;i<12;i++){const a=t*.5+i*.5236;rc(x+Math.cos(a)*15,y-12+Math.sin(a)*15,2,2,'#4a1a4a')}break}
+  case 'shirotae':{for(let i=0;i<5;i++){const w=Math.sin(t*3+i*.8)*5;rc(x-12+i*5+w*.3,y-26+i,5,22-i*2+w,c)}rc(x-12,y-27,24,3,fl?'#fff':'#e0e0ea');break}
+  case 'tsuyucho':{const w=Math.abs(Math.sin(t*14))*3;rc(x-w-1,y-8,w+1,3,c);rc(x+1,y-8,w+1,3,c);rc(x,y-8,1,3,'#2a4a5a');break}
+  case 'hidamari':{X.globalAlpha=.5+.3*Math.sin(t*2);ell(x,y-1,8,3,'#ffe08a');ell(x,y-1,5,2,'#fff8d0');break}
+  case 'kirisagi':{X.globalAlpha=.75;rc(x-1,y-14,2,10,c);rc(x-4,y-8,8,4,c);rc(x+1,y-16,4,2,c);rc(x+5,y-16,3,1,'#c8a860');rc(x-2,y-4,1,4,'#8a8a9a');rc(x+1,y-4,1,4,'#8a8a9a');break}}
+ X.globalAlpha=1;
+ if(!K.pas&&e.hp<e.max){const w=K.giant?30:12;rc(x-w/2,y-(K.giant?34:16),w,2,'#000');rc(x-w/2,y-(K.giant?34:16),w*e.hp/e.max,2,K.giant?'#ff6a6a':'#ffd84a')}}
+const owLC=document.createElement('canvas');owLC.width=W;owLC.height=H;
+function owLight(cx,cy){const tod=owTod(),s=owS(),t=OW.t,inCave=OW.p.x>80*OWT;
+ const tint=inCave?['rgba(10,6,20,.55)']:[ ['rgba(255,190,200,.10)'],[null],['rgba(255,120,60,.18)'],['rgba(10,14,40,.62)'],['rgba(255,200,170,.16)'] ][tod];
+ // brume d’Asagiri
+ if(!inCave&&tod!==3){X.globalAlpha=tod===0?.22:.12;for(let i=0;i<7;i++){const x=((i*97+t*6)%(W+160))-80,y=(i*53)%H;ell(x,y,70,14,'#e8eef8')}X.globalAlpha=1}
+ if(tint&&tint[0]){if(tod===3||inCave){const g=owLC.getContext('2d');g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.fillStyle=tint[0];g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';
+   const hole=(x,y,r,a)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)};
+   hole(OW.p.x-cx,OW.p.y-8-cy,60,.9);for(const o of OWO){if(o.cond&&!o.cond())continue;if(o.k==='lanterne'||o.k==='tp'&&s.tp[o.tp]||o.k==='statue'&&s.f.statue||o.k==='etal'||o.k==='autel'||o.k==='hiyori'||o.k==='hozuki')hole(o.px-cx,o.py-10-cy,o.k==='hozuki'?70:40,.8)}
+   for(const h of OW_HOUSES)hole((h.x+h.w/2)*OWT-cx,(h.y+h.h)*OWT-cy,26,.6);
+   g.globalCompositeOperation='source-over';X.drawImage(owLC,0,0)}else{X.fillStyle=tint[0];X.fillRect(0,0,W,H)}}
+ if(tod>=2&&!inCave){for(const o of OWO){if(o.k!=='lanterne'||!s.f['l'+o.li])continue}}
+}
+
+/* --- HUD HTML --- */
+function owHud(full){const s=owS(),p=OW.p;if(!s||!p)return;OW.hT=(OW.hT||0)-1;if(!full&&OW.hT>0)return;OW.hT=6;const e=$('owh');
+ const list=s.duo?[0,3]:[0];e.innerHTML=list.map(h=>`<div class="owhp ${p.h===h?'on':''}" style="--c:${HEROES[h].c}"><b>${HEROES[h].n}</b><i><u style="width:${Math.max(0,s.hp[h]/HEROES[h].hp*100)}%"></u></i></div>`).join('')+((s.it.eclat|0)?`<div class="owhp on" style="--c:#ffe08a"><b>✦ ${s.it.eclat|0}</b></div>`:'')}
+function owShow(){$('ow').classList.add('on');G.scr='ow';try{show('owv')}catch(e){}const gb=$('gback');if(gb)gb.style.display='none';owObj();owHud(1);owMusic()}
+function owMusic(){try{clearInterval(mTimer);mTimer=null;if(!AC)return;const sc=[0,1,5,7,8,12,13,17,19,20],sp=.3;let t=AC.currentTime+.1,i=0,sd=(Date.now()%9973)+1;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ mTimer=setInterval(()=>{if(muted||G.scr!=='ow')return;while(t<AC.currentTime+.3){const night=owTod()>=2&&owTod()<4,root=night?138.59:146.83,f=n=>root*2**(n/12);if(i%32===0)bp(f(-12),sp*30,'sine',.14,0,t,MG);if(i%32===16)bp(f(-5),sp*14,'sine',.07,0,t,MG);if(r()<(night?.28:.4)){const n=sc[r()*sc.length|0];bp(f(n+12),sp*4,'triangle',.08,0,t,MG);if(r()<.3)bp(f(n+24),sp*2,'sine',.03,0,t+sp*.5,MG)}t+=sp;i++}},60)}catch(e){}}
+
+/* --- panneaux : carte, journal, menu --- */
+function owPanel(id){owClosePan();OW.pan=id;const el=$('owpan');el.classList.add('on');const s=owS();let h='';
+ if(id==='map'){h='<h3>Carte d’Asagiri</h3><div class="owmw"><canvas id="owmc" width="240" height="180"></canvas><div class="owtp">'+Object.keys(OWTP).map(k=>{const on=s.tp[k];return `<button data-tp="${k}" ${on?'':'disabled'}>${on?'⤴ ':'🔒 '}${OWTP[k].n}</button>`}).join('')+'<small>'+(s.f.statue?'Région révélée par la statue d’Hiyori.':'Brouillard : rallume la statue d’un kami pour révéler la région. Approche-toi d’un téléporteur pour l’activer.')+'</small></div></div>';}
+ if(id==='jr'){const tab=OW.jt||'q';h='<h3>Journal</h3><div class="owtabs"><button data-jt="q" class="'+(tab==='q'?'on':'')+'">Quêtes</button><button data-jt="l" class="'+(tab==='l'?'on':'')+'">Livre des légendes ('+s.pg.length+'/'+Object.keys(OWPG).length+')</button><button data-jt="b" class="'+(tab==='b'?'on':'')+'">Bestiaire</button></div><div class="owjc">'+owJr(tab)+'</div>'}
+ if(id==='menu'){h='<h3>Pause</h3><div class="owmn"><button data-a="res">Reprendre</button><button data-a="map">Carte</button><button data-a="jr">Journal</button><button data-a="help">Commandes</button><button data-a="reset">Recommencer le chapitre</button><button data-a="quit">Quitter vers le menu</button></div>'}
+ el.innerHTML='<div class="owbox">'+h+'<button class="owx" data-a="close">✕</button></div>';if(id==='map')owMapDraw()}
+function owJr(tab){const s=owS();if(tab==='q'){const Q=[['Histoire',owQTxt()],['La brume des rizières',['','En cours','En cours : ouvrir les vannes de lumière','Terminée'][s.q.brume|0]],['Le kappa du ponton',['','En cours','Terminée'][s.q.kappa|0]],['L’enfant des rizières',['','En cours','Terminée'][s.q.enfant|0]],['Les soleils pâles de la lisière',['','En cours','Terminée','','Manquée'][s.q.soleils|0]],['Le défi de Hagane',['','Disponible','Terminé'][s.q.defi|0]],['La boîte à encens',['','En cours','Terminée'][s.q.encens|0]]].filter(q=>q[1]);return Q.map(q=>`<p><b>${q[0]}</b><br>${q[1]}</p>`).join('')+'<p class="dim">Éclats de lumière : '+(s.it.eclat|0)+'</p>'}
+ if(tab==='l')return Object.keys(OWPG).map(k=>s.pg.includes(k)?`<p><b>${OWPG[k][0]}</b><br>${OWPG[k][1]}</p>`:'<p class="dim"><b>???</b><br>Page manquante.</p>').join('');
+ return Object.keys(KG).map(k=>s.seen[k]?`<p><b>${KG[k].n} ${KG[k].jp}</b> · <i>${KG[k].pas?'créature magique passive':KG[k].giant?'Kegare géant':'Kegare'}</i><br>${KG[k].d}</p>`:'<p class="dim"><b>???</b></p>').join('')}
+function owQTxt(){const e=document.createElement('div');e.innerHTML=$('owo').innerHTML;const sm=e.querySelector('small');if(sm)sm.remove();const i=e.querySelector('i');if(i)i.remove();return e.textContent}
+function owMapDraw(){const c=$('owmc');if(!c)return;const g=c.getContext('2d'),s=owS(),k=240/(80*OWT);g.imageSmoothingEnabled=true;g.drawImage(OW.img,0,0,80*OWT,OWH*OWT,0,0,240,180);
+ if(s.vis!=='all'){g.fillStyle='#d8c8a0';for(let cy=0;cy<OWH*OWT/64;cy++)for(let cx=0;cx<80*OWT/64;cx++){if(!s.vis.includes(','+cx+'_'+cy+','))g.fillRect(cx*64*k-.5,cy*64*k-.5,64*k+1,64*k+1)}g.fillStyle='#8a7a5a';g.font='9px DotGothic16';g.fillText('?',120,90)}
+ for(const t in OWTP){const[x,y]=owP(OWTP[t].x,OWTP[t].y);g.fillStyle=s.tp[t]?'#ffd84a':'#7a7a90';g.fillRect(x*k-2,y*k-4,4,6)}
+ const tg=owTarget();if(tg){g.fillStyle='#ff5a5a';g.beginPath();g.arc(tg[0]*k,tg[1]*k,3,0,7);g.fill()}
+ const p=OW.p;if(p.x<80*OWT){g.fillStyle='#fff';g.fillRect(p.x*k-2,p.y*k-2,4,4);g.fillStyle=HEROES[p.h].c;g.fillRect(p.x*k-1,p.y*k-1,2,2)}}
+function owClosePan(){OW.pan=null;const el=$('owpan');if(el){el.classList.remove('on');el.innerHTML=''}}
+function owTp(k){const s=owS();if(!s.tp[k])return;owClosePan();const t=OWTP[k];owCine(['Téléportation : '+t.n],()=>{const[x,y]=owP(t.x,t.y);OW.p.x=x;OW.p.y=y+4;s.lt=k;OW.e=OW.e.filter(e=>e.q);owSave()},{clear:0})}
+function owReset(){SV.ow=owNew();svSave();owClosePan();owBoot();owIntro()}
+function owQuit(){owSave();owClosePan();OW.dlg=null;OW.cine=null;$('owd').classList.remove('on');$('owc').classList.remove('on');$('ow').classList.remove('on');G.mode='story';document.body.classList.remove('tow');try{music(-1)}catch(e){}openModes()}
+
+/* --- démarrage --- */
+function owBoot(){if(!OW.m){OW.m=owGen();OW.img=owRender();owDefs()}const s=owS();OW.p={x:s.x,y:s.y,h:s.duo?s.h:0,face:0,walk:0,moving:false,inv:0,cd:0,swT:0,dash:0,dcd:0,calm:0};OW.e=[];OW.sh=[];OW.eb=[];OW.pk=[];OW.wave=null;OW.defi=null;OW.bell=null;
+ if(s.q.enfant===1)s.q.enfant=0;if(s.q.soleils===1)s.q.soleils=0;
+ if(s.st===9){const[x,y]=owP(40,22);OW.p.x=x;OW.p.y=y}
+ owShiro()}
+function owShiro(){const s=owS();if(s.q.encens===1&&!s.it.boite&&!s.f.shirotae&&!OW.e.some(e=>e.k==='shirotae')){const g=owSpawn('shirotae',92*OWT,7*OWT,1);g.q=1;g.ag=0;g.onK=1}}
+function owStart(){au();if(!SV.ow)SV.ow=owNew();G.mode='ow';G.pm='ow';owBuildUI();owBoot();owShow();if(owS().st===0)owIntro();else{banner('Asagiri','Chapitre 1 · Les cloches d’Asagiri',1.6);if(owS().st===9)owSay([['asahi','Hōzuki nous attend en haut des marches.']])}}
+{const _k=owKill;owKill=function(e){_k(e);if(e.k==='shirotae'&&e.onK){owS().f.shirotae=1;svSave()}}}
+function owBuildUI(){if($('ow'))return;const st=document.createElement('style');st.textContent=`
+#ow{position:absolute;inset:0;display:none;z-index:41;pointer-events:none;font-size:calc(6.5px*var(--s));color:#f4ecd8;line-height:1.35}
+#ow.on{display:block}#ow button{font-family:inherit;pointer-events:auto;cursor:pointer}
+#owo{position:absolute;left:calc(5px*var(--s));top:calc(4px*var(--s));max-width:calc(170px*var(--s));background:#120e1cd8;border-left:calc(2px*var(--s)) solid #ffd84a;padding:calc(3px*var(--s)) calc(5px*var(--s));border-radius:calc(2px*var(--s))}
+#owo small{display:block;color:#ffd84a;font-size:.78em}#owo i{display:block;color:#bfb2e0;font-size:.82em;margin-top:calc(1px*var(--s))}
+#owh{position:absolute;right:calc(5px*var(--s));top:calc(4px*var(--s));display:flex;flex-direction:column;gap:calc(2px*var(--s));align-items:flex-end}
+.owhp{display:flex;align-items:center;gap:calc(3px*var(--s));background:#120e1cd8;padding:calc(1.5px*var(--s)) calc(4px*var(--s));border-radius:calc(2px*var(--s));opacity:.55;font-size:.9em}
+.owhp.on{opacity:1;box-shadow:inset 0 0 0 calc(1px*var(--s)) var(--c)}.owhp b{color:var(--c)}
+.owhp i{display:block;width:calc(46px*var(--s));height:calc(3px*var(--s));background:#0008;position:relative}.owhp i u{position:absolute;left:0;top:0;bottom:0;background:var(--c)}
+#owbt{position:absolute;right:calc(5px*var(--s));top:calc(30px*var(--s));display:flex;flex-direction:column;gap:calc(2px*var(--s))}
+#owbt button{background:#120e1cd8;color:#f4ecd8;border:calc(1px*var(--s)) solid #ffffff33;border-radius:calc(2px*var(--s));font-size:.85em;padding:calc(1.5px*var(--s)) calc(4px*var(--s))}
+#owk{position:absolute;left:50%;bottom:calc(8px*var(--s));transform:translateX(-50%);background:#120e1ce8;border:calc(1px*var(--s)) solid #ffd84a88;padding:calc(2px*var(--s)) calc(6px*var(--s));border-radius:calc(2px*var(--s));display:none;white-space:nowrap}
+#owk u{color:#ffd84a;text-decoration:none;border:calc(1px*var(--s)) solid #ffd84a;padding:0 calc(2px*var(--s))}#owk i{color:#bfb2e0;font-size:.85em}
+#owd{position:absolute;left:calc(14px*var(--s));right:calc(14px*var(--s));bottom:calc(6px*var(--s));min-height:calc(46px*var(--s));display:none;gap:calc(6px*var(--s));align-items:flex-start;background:linear-gradient(#1c1530f4,#120e1cf8);border:calc(1px*var(--s)) solid #ffd84a99;border-radius:calc(3px*var(--s));padding:calc(5px*var(--s));pointer-events:auto;cursor:pointer}
+#owd.on{display:flex}#owd canvas{width:calc(40px*var(--s));height:calc(40px*var(--s));image-rendering:pixelated;border:calc(1px*var(--s)) solid #ffffff33;flex:none}
+#owd div{flex:1}#owd b{color:#ffd84a}#owd small{color:#bfb2e0;margin-left:calc(3px*var(--s));font-size:.85em}#owd p{margin:calc(2px*var(--s)) 0 0;font-size:1.08em}
+#owd.nar p{font-style:italic;color:#e8dcff}#owd.nar b{display:none}
+#owd:after{content:'▼';position:absolute;right:calc(5px*var(--s));bottom:calc(3px*var(--s));color:#ffd84a;font-size:.8em;animation:owbl 1s infinite}
+@keyframes owbl{50%{opacity:.2}}
+#owc{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;pointer-events:auto;cursor:pointer;background:#000a;padding:0 calc(40px*var(--s))}
+#owc.dark{background:#07060cf2}#owc.on{display:flex}#owc p{font-size:1.35em;max-width:calc(290px*var(--s));opacity:0}
+#owc p.in{animation:owin .8s forwards}#owc big{font-size:1.6em;color:#ffd84a}#owc b{color:#ffd84a}#owc small{color:#bfb2e0}#owc i{color:#bfb2e0}
+@keyframes owin{from{opacity:0;transform:translateY(calc(4px*var(--s)))}to{opacity:1;transform:none}}
+#owpan{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#07060ccc;pointer-events:auto}#owpan.on{display:flex}
+.owbox{position:relative;background:radial-gradient(#2a1d48,#120e1c);border:calc(1px*var(--s)) solid #ffd84a88;border-radius:calc(4px*var(--s));padding:calc(6px*var(--s)) calc(9px*var(--s));max-width:calc(340px*var(--s));max-height:calc(196px*var(--s));display:flex;flex-direction:column}
+.owbox h3{margin:0 0 calc(4px*var(--s));color:#ffd84a;font-size:1.25em;font-weight:normal}
+.owx{position:absolute;right:calc(4px*var(--s));top:calc(3px*var(--s));background:none;border:0;color:#f4ecd8;font-size:1.2em}
+.owmw{display:flex;gap:calc(6px*var(--s))}#owmc{width:calc(200px*var(--s));height:calc(150px*var(--s));border:calc(1px*var(--s)) solid #ffffff33;image-rendering:pixelated}
+.owtp{display:flex;flex-direction:column;gap:calc(3px*var(--s));width:calc(110px*var(--s))}.owtp button,.owmn button,.owtabs button{background:#120e1c;color:#f4ecd8;border:calc(1px*var(--s)) solid #ffd84a66;border-radius:calc(2px*var(--s));padding:calc(2px*var(--s)) calc(4px*var(--s));text-align:left;font-size:.95em}
+.owtp button:disabled{opacity:.4;cursor:default}.owtp small{color:#bfb2e0;font-size:.85em}
+.owmn{display:flex;flex-direction:column;gap:calc(3px*var(--s));min-width:calc(130px*var(--s))}
+.owtabs{display:flex;gap:calc(3px*var(--s));margin-bottom:calc(4px*var(--s))}.owtabs button.on{background:#ffd84a;color:#120e1c}
+.owjc{overflow:auto;scrollbar-width:none;width:calc(320px*var(--s));max-height:calc(150px*var(--s))}.owjc::-webkit-scrollbar{display:none}.owjc p{margin:0 0 calc(4px*var(--s))}.owjc b{color:#ffd84a}.owjc .dim{opacity:.45}.owjc i{color:#bfb2e0}
+#owmb{position:absolute;right:calc(8px*var(--s));bottom:calc(60px*var(--s));display:none;gap:calc(5px*var(--s))}
+body.mob #owmb{display:flex}#owmb button{width:calc(30px*var(--s));height:calc(30px*var(--s));border-radius:50%;background:#120e1cc0;border:calc(1px*var(--s)) solid #ffd84a99;color:#ffd84a;font-size:1.3em}
+body.tow #tch button,body.tow #tch .tbtn{display:none!important}
+`;document.head.appendChild(st);
+ const d=document.createElement('div');d.id='ow';d.innerHTML='<div id="owo"></div><div id="owh"></div><div id="owbt"><button data-a="map">Carte · Tab</button><button data-a="jr">Journal · J</button><button data-a="menu">Menu · Échap</button></div><div id="owk"></div><div id="owmb"><button data-a="parry">返</button><button data-a="swap">⇄</button><button data-a="dash">避</button><button data-a="talk">話</button></div><div id="owd"><canvas width="44" height="44"></canvas><div><b></b><small></small><p></p></div></div><div id="owc"><p></p></div><div id="owpan"></div>';
+ ($('wrap')||document.body).appendChild(d);
+ if(MOB)d.querySelectorAll('#owbt button').forEach(b=>b.textContent=b.textContent.split(' · ')[0]);
+ $('owd').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();owDlgNext()});
+ $('owc').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();owCineNext()});
+ d.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const a=b.dataset.a;OW.mUI=1;setTimeout(()=>OW.mUI=0,200);
+  if(b.dataset.tp){owTp(b.dataset.tp);return}if(b.dataset.jt){OW.jt=b.dataset.jt;owPanel('jr');return}
+  if(a==='map'||a==='jr'||a==='menu'){if(OW.pan===a)owClosePan();else if(!OW.dlg&&!OW.cine)owPanel(a)}
+  else if(a==='close'||a==='res')owClosePan();else if(a==='help'){owClosePan();owHelp()}
+  else if(a==='reset'){if(b.dataset.ok)owReset();else{b.dataset.ok=1;b.textContent='Confirmer ? (tout est effacé)'}}
+  else if(a==='quit')owQuit();
+  else if(a==='talk'){if(OW.dlg)owDlgNext();else if(OW.near&&!owBusy())OW.near.talk()}
+  else if(a==='swap')owSwap();else if(a==='dash')owDash();else if(a==='parry')owParry()});
+}
+function owDash(){const p=OW.p;if(p.dcd>0||owBusy())return;let[dx,dy]=p.last||[p.face?-1:1,0];const m=Math.hypot(dx,dy)||1;p.dvx=dx/m*230;p.dvy=dy/m*230;p.dash=.16;p.dcd=.7;p.inv=Math.max(p.inv,.2);try{bp(300,.08,'sine',.05,600)}catch(e){}}
+function owKey(k){if(OW.cine){if(['enter',' ','e','escape'].includes(k))owCineNext();return}
+ if(OW.dlg){if(['enter',' ','e'].includes(k))owDlgNext();return}
+ if(OW.pan){if(k==='escape'||(k==='tab'&&OW.pan==='map')||(k==='j'&&OW.pan==='jr'))owClosePan();return}
+ if(k==='e'||k==='enter'){if(OW.near)OW.near.talk();return}
+ if(k===' ')return owDash();if(k==='shift')return owSwap();if(k==='f')return owParry();
+ if(k==='tab'||k==='c')return owPanel('map');if(k==='j')return owPanel('jr');if(k==='escape')return owPanel('menu');if(k==='m')$('mute').click()}
+addEventListener('keydown',e=>{if(G.scr!=='ow')return;const k=e.key.toLowerCase();keys[k]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;owKey(k)},true);
+{const _l=loop;loop=function(now){if(G.scr==='ow'){requestAnimationFrame(loop);const dt=Math.min(.05,(now-(OW.last||now))/1000);OW.last=now;try{pad()}catch(e){}try{tcTick()}catch(e){}try{owUpd(dt);owDraw()}catch(e){console.error(e)}return}OW.last=now;return _l.apply(this,arguments)}}
+{const _tt=tcTick;tcTick=function(){if(typeof MOB!=='undefined'&&MOB&&G.scr==='ow'){const b=document.body;b.classList.add('tfight','tow');const tch=$('tch');tch.style.setProperty('--tz',SV.opt.tsz||1);tch.style.setProperty('--to',SV.opt.top||.6);tch.classList.toggle('inv',!!SV.opt.tinv);return}document.body.classList.remove('tow');return _tt.apply(this,arguments)}}
+{const _om=openModes;openModes=function(){_om.apply(this,arguments);const s=SV.ow,st=s?s.st:0;const b=document.createElement('div');b.innerHTML=`<button class="plq md2" data-m="ow" style="--c:#ffd84a"><i>朝</i><b>Histoire · Chapitre 1</b><small>Monde ouvert d’Asagiri : Les cloches d’Asagiri. Quêtes, Kegare, kami et le prêtre Hōzuki.</small><em>${!s?'Nouveau':st>=12?'✔ Chapitre terminé':'Reprendre · étape '+Math.max(1,st)+' / 11'}</em></button>`;$('mlist').prepend(b.firstChild);try{mkSel('#mlist .plq',G.msel|0)}catch(e){}}}
+$('mlist').addEventListener('click',e=>{const b=e.target.closest('.plq');if(b&&b.dataset.m==='ow'){e.stopImmediatePropagation();owStart()}},true);
+{const gb=$('gback');if(gb)gb.addEventListener('click',e=>{if(G.scr==='ow'){e.stopImmediatePropagation();owPanel('menu')}},true)}
+Object.assign(window,{owStart,OW,owStep,owFight});window.__ow={owStart,OW,owStep,owFight,owS,owTarget,owDlgNext,owCineNext,owTp,owPanel,owClosePan,owKill,owSpawn,owOb,OWO,owTod,owParry,owDefiStart,owBellHit,owSwap,openModes:()=>openModes()};
 }
 </script>
 </body>
